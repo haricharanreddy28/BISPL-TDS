@@ -121,14 +121,13 @@ describe('official FVU adapter (harness executable, not the Protean utility)', (
   test('ZIP is built only from a validated run and verifies its entry', async () => {
     const { buildFilingZip } = require('../src/services/packaging') as typeof import('../src/services/packaging');
     const run = await fvu.runFvu(harnessSpec({ fvu: { ...harnessSpec().fvu!, args: ['--mode=success', '--input={input}', '--outdir={outdir}'] } }), { fileName: 'in.txt', content: Buffer.from('x') });
-    const pkg = await buildFilingZip(run, 'TEST_26Q_2025-26_Q2');
+    const pkg = buildFilingZip(run, 'TEST_26Q_2025-26_Q2');
     assert.equal(pkg.zipName, 'TEST_26Q_2025-26_Q2.zip');
-    const z = new AdmZip(pkg.zipPath);
-    const entries = z.getEntries();
+    const entries = new AdmZip(pkg.bytes).getEntries();
     assert.equal(entries.length, 1);
     assert.equal(entries[0].entryName, 'validated.fvu');
     assert.equal(entries[0].getData().toString(), 'HARNESS-OUTPUT-FOR-TESTING\n');
-    await assert.rejects(() => buildFilingZip({ ...run, status: 'failed' }, 'x'), /Refusing to package/);
+    assert.throws(() => buildFilingZip({ ...run, status: 'failed' }, 'x'), /Refusing to package/);
   });
 });
 

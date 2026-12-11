@@ -23,4 +23,7 @@ export const config = {
   /** Timeout for one FVU run, in milliseconds. */
   fvuTimeoutMs: Number(env('FVU_TIMEOUT_MS', '300000')),
   maxUploadBytes: Number(env('MAX_UPLOAD_BYTES', String(5 * 1024 * 1024))),
+  /** When set, official FVU runs are queued on Redis (BullMQ) and executed by the worker process. */
+  redisUrl: env('REDIS_URL', ''),
+  fvuQueueName: env('FVU_QUEUE_NAME', 'fvu-runs'),
 };

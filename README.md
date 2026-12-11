@@ -10,7 +10,7 @@ Form 26Q, FY 2025-26, Q2 are the defaults.
 
 ## Status
 
-### Implemented and tested (58 automated tests pass)
+### Implemented and tested (80 automated tests pass)
 - **Authentication**: scrypt password hashes, server-side sessions (token stored as SHA-256), HttpOnly/SameSite=Strict cookies,
   CSRF tokens on every state change, login rate limit, lockout after 5 failures, generic error messages.
 - **Roles and isolation**: super admin, company admin, accountant, reviewer, read-only. Users without membership get 404.
@@ -39,6 +39,26 @@ Form 26Q, FY 2025-26, Q2 are the defaults.
   challan balance, interest and late fee, return status list.
 - **Operator console** (`public/`): plain HTML/JS, served by the backend. Login, dashboard, deductees, TDS entries with preview,
   challans and allocation, and the return steps. Verified in headless Chromium.
+- **Compliance calendar** (`src/tds/compliance.ts`): statement due dates per quarter, deposit due dates (7th of the next month,
+  30 April for March), Section 234E fee (Rs 200 per day, capped at the statement's TDS), Section 201(1) and 201(1A) interest
+  estimates, and quarter classification (no deductions, deducted but no TDS, deducted but not deposited, deducted and deposited).
+  Served by `GET /companies/:id/compliance`.
+- **Official validation pipeline** (`src/services/fvuPipeline.ts`): one code path for inline and queued runs. Refuses NIL returns,
+  application-level errors and unverified specs. FVU log and output are stored encrypted (`logs/<id>.log.enc`, `fvu/<id>.fvu.enc`).
+- **Background queue**: when `REDIS_URL` is set, `POST .../fvu` returns 202 and the job runs in a BullMQ worker (`npm run start:worker`).
+  The queue test runs a real request through Redis and a worker and checks that the run is recorded.
+- **Filing ZIP**: built in memory, re-opened and checked against the validated hash, then stored encrypted (`packages/<id>.zip.enc`).
+- **Challan reconciliation**: upload a CSV list of challans (BSR, serial, date, amount). Each row is matched to the ledger and
+  mismatches are reported per row. This matches a generic list, not the CSI file format (see blockers).
+- **Deductee XLSX import and template**, plus the existing CSV import.
+- **Receivables**: record TDS deducted by customers (section, gross, TDS, certificate number) per quarter.
+- **Reports** (`GET /companies/:id/reports/:type?format=csv|json|xlsx|pdf`): deductee register, challan register, quarterly
+  summary, section summary, vendor summary, challan utilisation, outstanding TDS, interest and late fee, validation errors,
+  receivables, FVU output (binary, only from a validated run), and a project backup (JSON, company admins only).
+  CSV output has a BOM, CRLF line endings and neutralises spreadsheet formulas.
+- **Forms registry** (`GET /forms`): reports the status of each form. Only 26Q has a spec; the others are listed as not started or blocked.
+- **Encrypted FVU logs**: logs are encrypted at rest and decrypted only for users with validate permission.
+- **Backup and restore**: `scripts/backup.sh` and `scripts/restore.sh`.
 - **Deployment files**: Dockerfile (Java runtime + Node), docker-compose (PostgreSQL, app, Nginx), Nginx config with TLS
   and security headers, backup script, `.env.example`.
 
@@ -46,17 +66,18 @@ Form 26Q, FY 2025-26, Q2 are the defaults.
 - **TDS rates, thresholds and rules for FY 2025-26** (`src/tds/rules.ts`). They are working values, marked
   `pending_official_verification`. They must be checked against the Finance Act and CBDT notifications before use. The
   engine records the rule-set version on each transaction and in each preview.
-- **Statutory due dates, late-fee logic (Section 234E) and interest**: not computed yet. The dashboard shows amounts entered on challans only.
+- **Compliance rules** (`src/tds/compliance.ts`, `COMPLIANCE.v1`): due dates, Section 234E fee and 201(1)/201(1A) interest
+  are computed from these rules and are marked `pending_official_verification`. Check them against the Act and CBDT notices before relying on the amounts.
 - **Deployment files**: Docker and Nginx were written but not built or run in this environment (Docker is not available here).
 
 ### Not implemented in this release
 - **Official e-TDS file layout** for 26Q: `specs/26Q/fvu-9.5.json` is a placeholder with `status: "UNVERIFIED"`. Generation is refused until the spec is filled from the official documents.
 - **Official FVU invocation**: the `fvu.args`, `outputExtension`, `successPattern` and `errorPattern` fields in the spec are empty.
 - **Next.js / React / Tailwind / shadcn frontend**: not built. The console in `public/` is an interim operator UI.
-- Form 24Q, 27Q, 27EQ; correction returns; NIL declaration (TRACES) guidance workflow; CSI file upload and challan reconciliation;
-  XLSX import of deductees; report exports (Excel, PDF, JSON); project backup restore UI; Redis/BullMQ background jobs
-  (FVU runs are currently synchronous with a timeout).
-- Encryption of stored FVU logs. Logs are written with 0600 permissions and may contain PAN values echoed by FVU; encrypt them before the first production run.
+- Form 24Q, 27Q, 27EQ; correction returns (both need official specs and data; the form registry marks them).
+- NIL declaration (TRACES) guidance workflow.
+- CSI file format: reconciliation works on a generic CSV list only.
+- Restore through the UI (use `scripts/restore.sh`).
 
 ## Blockers
 
@@ -75,7 +96,8 @@ qualified person before filing. The application does not compute them yet.
 ## Verification performed
 
 ```
-npm test        # 58 tests: unit (27), spec/FVU-harness/validation (16), HTTP integration against PostgreSQL (15)
+npm test        # 80 tests: unit (28), spec/FVU-harness/packaging (16), HTTP integration (15), compliance (7),
+                # feature endpoints (13), queue via Redis and BullMQ (1). Needs PostgreSQL and Redis running.
 npm run typecheck
 ```
 

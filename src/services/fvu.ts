@@ -129,7 +129,8 @@ export async function runFvu(spec: EtdsSpec, statement: { fileName: string; cont
       fvuFileName: outputs[0], fvuBytes: bytes, fvuSha256: sha256Hex(bytes), jarSha256: avail.jarSha256, fvuVersion: avail.jarVersion,
     });
   } finally {
-    // Best-effort removal of the isolated workspace. Files are overwritten with zeros before unlink.
+    // Best-effort removal of the isolated workspace. Only the input statement is overwritten with zeros before
+    // removal; other files in the workspace are deleted without overwriting. Output and log are read into memory first.
     try { fs.writeFileSync(inputPath, Buffer.alloc(statement.content.length)); } catch { /* ignore */ }
     fs.rmSync(work, { recursive: true, force: true });
   }
