@@ -29,6 +29,31 @@
     </div>
     <div id="dashboard" class="cards"></div>
 
+    <h2>New company <span class="note">(super admin only)</span></h2>
+    <form id="company-form" class="grid">
+      <label>Company name * <input name="name" required></label>
+      <label>TAN * <input name="tan" required maxlength="10" placeholder="ABCD12345E"></label>
+      <label>PAN <input name="pan" maxlength="10"></label>
+      <label>CIN <input name="cin" maxlength="21"></label>
+      <label>GSTIN <input name="gstin" maxlength="15"></label>
+      <label>Deductor category <input name="deductorCategory" placeholder="see Annexure 4"></label>
+      <label>Branch / division <input name="branchDivision"></label>
+      <label>Address line 1 <input name="addressLine1"></label>
+      <label>Address line 2 <input name="addressLine2"></label>
+      <label>City <input name="city"></label>
+      <label>State code <input name="stateCode" maxlength="2" placeholder="36"></label>
+      <label>PIN code <input name="pinCode" maxlength="6"></label>
+      <label>Email <input name="email" type="email"></label>
+      <label>Phone <input name="phone"></label>
+      <label>Mobile <input name="mobile" maxlength="10"></label>
+      <label>Responsible person <input name="responsiblePersonName"></label>
+      <label>Responsible person PAN <input name="responsiblePersonPan" maxlength="10"></label>
+      <label>Designation <input name="designation"></label>
+      <label>Responsible person address <input name="responsibleAddress"></label>
+      <label>Financial year <input name="financialYear" value="2025-26" size="7"></label>
+      <button type="submit">Create company</button>
+    </form>
+
     <h2>Return workflow</h2>
     <div class="steps">
       <button id="btn-create-return">1. Open return</button>
