@@ -1,0 +1,14 @@
+{
+  "form": "26Q",
+  "status": "UNVERIFIED",
+  "fvuVersion": "9.5",
+  "sourceDocuments": [],
+  "inputFileName": null,
+  "encoding": "ascii",
+  "lineEnding": "\r\n",
+  "layout": "delimited",
+  "delimiter": "^",
+  "records": [],
+  "fvu": null,
+  "_note": "Placeholder. Record definitions, FVU arguments and success/error patterns must be copied from the official Protean FVU 9.5 Form 26Q file-format and FVU user documentation, then status changed to 'verified' with sourceDocuments filled in. Until then no statement or FVU run is produced."
+}

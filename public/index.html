@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BARG TDS Manager</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><strong>BARG TDS Manager</strong><span id="who"></span><button id="logout" hidden>Sign out</button></header>
+<main>
+  <section id="login-view" hidden>
+    <h1>Sign in</h1>
+    <form id="login-form">
+      <label>Email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit">Sign in</button>
+      <p class="err" id="login-err"></p>
+    </form>
+  </section>
+
+  <section id="app-view" hidden>
+    <div class="bar">
+      <label>Company <select id="company"></select></label>
+      <label>FY <input id="fy" value="2025-26" size="7"></label>
+      <label>Quarter <select id="quarter"><option value="1">Q1</option><option value="2" selected>Q2</option><option value="3">Q3</option><option value="4">Q4</option></select></label>
+      <label>Form <select id="form"><option selected>26Q</option></select></label>
+      <span class="note">Only 26Q is implemented. Official FVU validation needs the Protean FVU jar on the server.</span>
+    </div>
+    <div id="dashboard" class="cards"></div>
+
+    <h2>Return workflow</h2>
+    <div class="steps">
+      <button id="btn-create-return">1. Open return</button>
+      <button id="btn-validate">2. Application checks</button>
+      <button id="btn-fvu">3. Official FVU validation</button>
+      <button id="btn-zip" class="primary">4. Generate &amp; download filing ZIP</button>
+    </div>
+    <pre id="return-out" class="out"></pre>
+
+    <h2>Deductees</h2>
+    <form id="ded-form" class="inline">
+      <input name="name" placeholder="Name" required>
+      <input name="pan" placeholder="PAN (blank if not available)" maxlength="10">
+      <select name="deducteeType"><option value="individual">Individual</option><option value="huf">HUF</option><option value="company">Company</option><option value="firm">Firm</option><option value="other">Other</option></select>
+      <button type="submit">Add deductee</button>
+    </form>
+    <table id="deductees"></table>
+
+    <h2>TDS entries (<span id="txn-period"></span>)</h2>
+    <form id="txn-form" class="grid">
+      <select name="deducteeId" required></select>
+      <select name="section">
+        <option>194C</option><option>194J</option><option>194H</option><option>194I(a)</option><option>194I(b)</option><option>194A</option><option>194Q</option>
+      </select>
+      <select name="natureOfPayment"><option value="default">Default</option><option value="professional">194J professional</option><option value="technical">194J technical</option></select>
+      <input name="invoiceNo" placeholder="Invoice no">
+      <input name="paymentDate" type="date" required>
+      <input name="deductionDate" type="date" required>
+      <input name="grossAmount" placeholder="Gross amount (Rs)" required inputmode="decimal">
+      <input name="gstAmount" placeholder="GST (Rs)" inputmode="decimal">
+      <label class="chk"><input type="checkbox" name="gstExcluded"> Exclude GST from base</label>
+      <button type="button" id="btn-preview">Preview TDS</button>
+      <button type="submit">Save entry</button>
+    </form>
+    <p id="preview" class="note"></p>
+    <table id="transactions"></table>
+
+    <h2>Challans</h2>
+    <form id="challan-form" class="grid">
+      <input name="bsrCode" placeholder="BSR code (7 digits)" required maxlength="7">
+      <input name="serialNo" placeholder="Challan serial no" required>
+      <input name="depositDate" type="date" required>
+      <input name="tdsPrincipal" placeholder="TDS principal (Rs)" required inputmode="decimal">
+      <input name="interest" placeholder="Interest (Rs)" inputmode="decimal">
+      <input name="lateFee" placeholder="Late fee (Rs)" inputmode="decimal">
+      <button type="submit">Save challan</button>
+    </form>
+    <table id="challans"></table>
+    <form id="alloc-form" class="inline">
+      <select name="challanId"></select>
+      <select name="transactionId"></select>
+      <input name="amount" placeholder="Amount (Rs)" required inputmode="decimal">
+      <button type="submit">Allocate</button>
+    </form>
+    <p class="err" id="alloc-err"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

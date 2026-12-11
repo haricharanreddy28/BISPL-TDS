@@ -1,0 +1,35 @@
+:root { --navy: #1b2f4e; --grey: #f3f5f8; --line: #d6dce6; --ok: #1d7a46; --bad: #b42318; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #1d2433; }
+.top { background: var(--navy); color: #fff; padding: 12px 20px; display: flex; gap: 16px; align-items: center; }
+.top span { opacity: .8; flex: 1; }
+.top button, button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.primary { background: #0c6b58; }
+button:disabled { opacity: .5; cursor: default; }
+main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 28px; border-bottom: 1px solid var(--line); padding-bottom: 6px; color: var(--navy); }
+form label, .bar label { display: flex; flex-direction: column; gap: 4px; margin-right: 12px; font-weight: 600; font-size: 12px; color: #4a5568; }
+input, select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; min-width: 140px; }
+form.inline, form.grid, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 10px 0; }
+form.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+form.grid button { align-self: end; }
+.chk { flex-direction: row !important; align-items: center; font-weight: 400 !important; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+.card { background: var(--grey); border-radius: 8px; padding: 12px; }
+.card b { display: block; font-size: 18px; color: var(--navy); margin-top: 4px; }
+.card small { color: #5b6577; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { background: var(--grey); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.out { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; min-height: 40px; white-space: pre-wrap; font-size: 12px; overflow: auto; max-height: 320px; }
+.err { color: var(--bad); font-weight: 600; }
+.note { color: #5b6577; font-size: 12px; }
+[hidden] { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; color: #e2e8f0; }
+  .card, th { background: #1e293b; } th, td, input, select { border-color: #334155; }
+  input, select { background: #0f172a; color: #e2e8f0; }
+  .card b, h2 { color: #93c5fd; }
+}

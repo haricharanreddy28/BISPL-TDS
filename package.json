@@ -1,0 +1,38 @@
+{
+  "name": "barg-tds-manager",
+  "version": "0.1.0",
+  "description": "BARG INFO SOLUTIONS PRIVATE LIMITED - TDS return preparation and FVU validation",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/db/migrations','dist/db/migrations',{recursive:true})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate": "node dist/db/migrate.js",
+    "test": "tsx --test tests/unit.test.ts tests/pipeline.test.ts tests/integration.test.ts",
+    "create-admin": "node dist/scripts/create-admin.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "bullmq": "^6.7.13",
+    "cookie-parser": "^1.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

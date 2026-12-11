@@ -1,0 +1,43 @@
+# Single-server deployment: PostgreSQL, the application and Nginx (TLS termination).
+# Redis is not used by this release (background jobs are planned, see README).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: barg_tds
+      POSTGRES_USER: barg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks: [internal]
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://barg:${POSTGRES_PASSWORD}@db:5432/barg_tds
+    volumes:
+      - ./data:/app/data
+      - ./fvu:/opt/fvu:ro            # place the official fvu.jar here
+    depends_on: [db]
+    restart: unless-stopped
+    networks: [internal]
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/proxy_headers.inc:/etc/nginx/conf.d/proxy_headers.inc:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    depends_on: [app]
+    restart: unless-stopped
+    networks: [internal, public]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+  public:
