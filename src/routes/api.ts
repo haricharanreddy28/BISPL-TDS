@@ -12,7 +12,7 @@ import { DomainError } from '../services/ledger';
 import { parseCsv } from '../lib/csv';
 import { validateForReturn, latestRunFor } from '../services/returnValidation';
 import { loadSpec, assertVerified } from '../spec/etds';
-import { renderReturn } from '../services/statement';
+import { renderReturn, todayIso } from '../services/statement';
 import { checkAvailability } from '../services/fvu';
 import { buildFilingZip } from '../services/packaging';
 import { executeFvuRun, createQueuedRun, FORM, FVU_VERSION } from '../services/fvuPipeline';
@@ -343,7 +343,8 @@ apiRouter.post('/companies/:companyId/returns/:returnId/zip', requireCompany('ge
     const data = await L.loadReturnData(companyId, ret.financial_year, ret.quarter);
     const spec = loadSpec(FORM, FVU_VERSION);
     assertVerified(spec);
-    const content = Buffer.from(renderReturn(spec, data).content, spec.encoding);
+    // Re-render with the file date of the validated run, so the content hash matches the validated input.
+    const content = Buffer.from(renderReturn(spec, data, run.file_date ?? todayIso()).content, spec.encoding);
     if (sha256Hex(content) !== run.input_sha256) {
       throw new DomainError('Data changed after the last official validation. Run FVU validation again before generating the ZIP.', 409);
     }

@@ -496,6 +496,9 @@ export async function loadReturnData(companyId: string, fy: string, quarter: num
     cin: c.cin as string | null, depositDate: c.deposit_date as string, totalPaise: c.total_paise as number, allocatedPaise: Number(c.allocated),
     componentsPaise: (c.tds_principal_paise + c.surcharge_paise + c.cess_paise + c.interest_paise + c.late_fee_paise + c.penalty_paise + c.other_paise) as number,
     tdsPrincipalPaise: c.tds_principal_paise as number,
+    surchargePaise: c.surcharge_paise as number, cessPaise: c.cess_paise as number, interestPaise: c.interest_paise as number,
+    lateFeePaise: c.late_fee_paise as number, penaltyPaise: c.penalty_paise as number, otherPaise: c.other_paise as number,
+    paymentClassification: (c.payment_classification as string) ?? '200',
   }));
   const allocations = await pool.query(
     `SELECT a.transaction_id, a.challan_id, a.amount_paise, c.bsr_code, c.serial_no, c.deposit_date

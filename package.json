@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/db/migrations','dist/db/migrations',{recursive:true})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "migrate": "node dist/db/migrate.js",
-    "test": "tsx --test tests/unit.test.ts tests/compliance.test.ts tests/pipeline.test.ts tests/integration.test.ts tests/features.test.ts tests/queue.test.ts",
+    "test": "tsx --test tests/unit.test.ts tests/compliance.test.ts tests/pipeline.test.ts tests/integration.test.ts tests/features.test.ts tests/queue.test.ts tests/spec26q.test.ts",
     "create-admin": "node dist/scripts/create-admin.js",
     "worker": "tsx src/worker.ts",
     "start:worker": "node dist/worker.js"
