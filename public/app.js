@@ -96,6 +96,21 @@
   $('#company').addEventListener('change', (e) => { state.companyId = e.target.value; refresh().catch((err) => out(err.message)); });
   ['#fy', '#quarter'].forEach((s) => $(s).addEventListener('change', () => refresh().catch((err) => out(err.message))));
 
+  $('#company-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    // Empty optional inputs are left out, so the server stores only what was entered.
+    const b = Object.fromEntries(Object.entries(formData(ev.target)).filter(([, v]) => v !== ''));
+    try {
+      const created = await api('POST', '/companies', b);
+      ev.target.reset();
+      companies = await api('GET', '/companies');
+      $('#company').innerHTML = companies.map((c) => `<option value="${c.id}">${c.name} (${c.role})</option>`).join('');
+      $('#company').value = created.id;
+      state.companyId = created.id;
+      await refresh();
+    } catch (e) { alert(e.message); }
+  });
+
   $('#ded-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const b = formData(ev.target);
