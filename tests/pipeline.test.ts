@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
-import { EtdsSpec, renderStatement, RenderError, assertVerified, SpecNotVerifiedError, loadSpec } from '../src/spec/etds';
+import { EtdsSpec, StatementContext, renderStatement, RenderError, assertVerified, SpecNotVerifiedError, loadSpec } from '../src/spec/etds';
 import { validateReturn, ValidationInput } from '../src/services/appValidation';
 
 // Harness configuration must be in the environment before the config module is first loaded.
@@ -39,44 +39,59 @@ describe('spec gate and renderer', () => {
     assert.equal(spec.status, 'UNVERIFIED');
     assert.throws(() => assertVerified(spec), SpecNotVerifiedError);
   });
-  test('delimited rendering: order, counts, CRLF handling and sanitising', () => {
+  test('nested rendering: once records, then challan records each followed by its deductee records', () => {
     const spec = harnessSpec({
       lineEnding: '\r\n',
       records: [
         { code: 'FH', scope: 'once', fields: [{ name: 'tan', source: 'deductor.tan', format: 'text', required: true }] },
-        { code: 'DD', scope: 'perTransaction', fields: [
+        { code: 'CD', scope: 'perChallan', fields: [{ name: 'bsr', source: 'challan.bsrCode', format: 'text', required: true }] },
+        { code: 'DD', scope: 'perDeductee', fields: [
+          { name: 'line', source: '@line', format: 'integer' },
           { name: 'name', source: 'deductee.name', format: 'text', required: true },
-          { name: 'tds', source: 'txn.tdsRupees', format: 'text', required: true },
+          { name: 'tds', source: 'txn.tdsPaise', format: 'rupees_2dp', required: true },
           { name: 'date', source: 'txn.deductionDate', format: 'date_ddmmyyyy', required: true },
+          { name: 'blank', format: 'text' },
         ] },
       ],
     });
-    const ctx = [
-      [{ deductor: { tan: 'HYDC16217F' } }],
-      [
-        { deductee: { name: 'A^B\nC' }, txn: { tdsRupees: '500.00', deductionDate: '2025-07-10' } },
-        { deductee: { name: 'Second' }, txn: { tdsRupees: '1.00', deductionDate: '2025-08-01' } },
+    const ctx: StatementContext = {
+      once: { FH: { deductor: { tan: 'HYDC16217F' } } },
+      challans: [
+        { ctx: { challan: { bsrCode: '0510001' } }, deductees: [
+          { deductee: { name: 'A^B\nC' }, txn: { tdsPaise: 50000, deductionDate: '2025-07-10' } },
+          { deductee: { name: 'Second' }, txn: { tdsPaise: 100, deductionDate: '2025-08-01' } },
+        ] },
+        { ctx: { challan: { bsrCode: '0510002' } }, deductees: [] },
       ],
-    ];
-    const out = renderStatement(spec, { contexts: ctx as never });
-    assert.equal(out.content, 'HYDC16217F\r\nA B C^500.00^10/07/2025\r\nSecond^1.00^01/08/2025\r\n');
-    assert.deepEqual(out.counts, { FH: 1, DD: 2 });
+    };
+    const out = renderStatement(spec, { contexts: ctx });
+    assert.equal(out.content,
+      'HYDC16217F\r\n0510001\r\n3^A B C^500.00^10072025^\r\n4^Second^1.00^01082025^\r\n0510002\r\n');
+    assert.deepEqual(out.counts, { FH: 1, CD: 2, DD: 2 });
   });
   test('missing mandatory field is reported with record and index', () => {
-    const spec = harnessSpec({ records: [{ code: 'FH', scope: 'once', fields: [{ name: 'tan', source: 'deductor.tan', format: 'text', required: true }] }] });
-    assert.throws(() => renderStatement(spec, { contexts: [[{ deductor: {} }]] as never }), (e: unknown) => {
+    const spec = harnessSpec();
+    assert.throws(() => renderStatement(spec, { contexts: { once: { FH: { deductor: {} } }, challans: [] } }), (e: unknown) => {
       assert.ok(e instanceof RenderError);
       assert.deepEqual((e as RenderError).issues[0], { record: 'FH', index: 0, field: 'tan', message: 'tan is mandatory' });
       return true;
     });
+  });
+  test('whole-rupee fields reject paise, and constants are written as given', () => {
+    const spec = harnessSpec({ records: [{ code: 'FH', scope: 'once', fields: [
+      { name: 'code', value: 'FH', format: 'text' },
+      { name: 'amt', source: 'txn.amt', format: 'paise_rupees', required: true },
+    ] }] });
+    assert.equal(renderStatement(spec, { contexts: { once: { FH: { txn: { amt: 42000 } } }, challans: [] } }).content, 'FH^420\n');
+    assert.throws(() => renderStatement(spec, { contexts: { once: { FH: { txn: { amt: 42050 } } }, challans: [] } }), RenderError);
   });
   test('fixed-width layout pads and rejects overflow', () => {
     const spec = harnessSpec({ layout: 'fixed', records: [{ code: 'FH', scope: 'once', fields: [
       { name: 'tan', source: 'deductor.tan', format: 'text', width: 12, required: true },
       { name: 'amt', source: 'txn.amt', format: 'integer', width: 6, align: 'right', required: true },
     ] }] });
-    assert.equal(renderStatement(spec, { contexts: [[{ deductor: { tan: 'HYDC16217F' }, txn: { amt: 42 } }]] as never }).content, 'HYDC16217F      42\n');
-    assert.throws(() => renderStatement(spec, { contexts: [[{ deductor: { tan: 'HYDC16217FXXXX' }, txn: { amt: 42 } }]] as never }), RenderError);
+    assert.equal(renderStatement(spec, { contexts: { once: { FH: { deductor: { tan: 'HYDC16217F' }, txn: { amt: 42 } } }, challans: [] } }).content, 'HYDC16217F      42\n');
+    assert.throws(() => renderStatement(spec, { contexts: { once: { FH: { deductor: { tan: 'HYDC16217FXXXX' }, txn: { amt: 42 } } }, challans: [] } }), RenderError);
   });
 });
 

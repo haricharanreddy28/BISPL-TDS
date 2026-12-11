@@ -2,13 +2,1269 @@
   "form": "26Q",
   "status": "UNVERIFIED",
   "fvuVersion": "9.5",
-  "sourceDocuments": [],
+  "sourceDocuments": [
+    "Prescribed File Format for Non-Salary TDS File - Form 26Q - Q1 to Q4 (Version 7.8), TIN workbook; see specs/26Q/source/layout-v7.8.json"
+  ],
   "inputFileName": null,
   "encoding": "ascii",
   "lineEnding": "\r\n",
   "layout": "delimited",
   "delimiter": "^",
-  "records": [],
+  "records": [
+    {
+      "code": "FH",
+      "scope": "once",
+      "fields": [
+        {
+          "name": "Line Number",
+          "sr": 1,
+          "format": "integer",
+          "source": "@line",
+          "required": true
+        },
+        {
+          "name": "Record Type",
+          "sr": 2,
+          "format": "text",
+          "value": "FH",
+          "maxLength": 2
+        },
+        {
+          "name": "File Type",
+          "sr": 3,
+          "format": "text",
+          "value": "NS1",
+          "maxLength": 4
+        },
+        {
+          "name": "Upload Type",
+          "sr": 4,
+          "format": "text",
+          "value": "R",
+          "maxLength": 2
+        },
+        {
+          "name": "File Creation Date",
+          "sr": 5,
+          "format": "date_ddmmyyyy",
+          "source": "batch.fileDate",
+          "required": true
+        },
+        {
+          "name": "File Sequence No.",
+          "sr": 6,
+          "format": "integer",
+          "value": "1"
+        },
+        {
+          "name": "Uploader Type",
+          "sr": 7,
+          "format": "text",
+          "value": "D",
+          "maxLength": 1
+        },
+        {
+          "name": "TAN of Deductor",
+          "sr": 8,
+          "format": "text",
+          "source": "deductor.tan",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "Total No. of Batches",
+          "sr": 9,
+          "format": "integer",
+          "value": "1"
+        },
+        {
+          "name": "Name of Return Preparation Utility",
+          "sr": 10,
+          "format": "text",
+          "value": "BARG TDS Manager",
+          "maxLength": 75
+        },
+        {
+          "name": "Record Hash (Not applicable)",
+          "sr": 11,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "FVU Version (Not applicable)",
+          "sr": 12,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "File Hash (Not applicable)",
+          "sr": 13,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Sam Version (Not applicable)",
+          "sr": 14,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "SAM Hash (Not applicable)",
+          "sr": 15,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "SCM Version (Not applicable)",
+          "sr": 16,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "SCM Hash (Not applicable)",
+          "sr": 17,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Consolidated file hash",
+          "sr": 18,
+          "format": "text",
+          "source": null
+        }
+      ]
+    },
+    {
+      "code": "BH",
+      "scope": "once",
+      "fields": [
+        {
+          "name": "Line Number",
+          "sr": 1,
+          "format": "integer",
+          "source": "@line",
+          "required": true
+        },
+        {
+          "name": "Record Type",
+          "sr": 2,
+          "format": "text",
+          "value": "BH",
+          "maxLength": 2
+        },
+        {
+          "name": "Batch Number",
+          "sr": 3,
+          "format": "integer",
+          "value": "1"
+        },
+        {
+          "name": "Count of Challan/transfer voucher Records",
+          "sr": 4,
+          "format": "integer",
+          "source": "batch.challanCount",
+          "required": true
+        },
+        {
+          "name": "Form Number",
+          "sr": 5,
+          "format": "text",
+          "value": "26Q",
+          "maxLength": 4
+        },
+        {
+          "name": "Transaction Type  (Not applicable)",
+          "sr": 6,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Batch Updation Indicator  (Not applicable)",
+          "sr": 7,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Original Token Number (Token Number of Regular statement) - (Not applicable) of the statement",
+          "sr": 8,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Token no. of previous regular statement (Form no. 26Q).",
+          "sr": 9,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Token Number of the statement submitted - (Not applicable)",
+          "sr": 10,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Token Number date - (Not applicable)",
+          "sr": 11,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Last TAN of Deductor /  Collector ( Used for Verification)  (Not applicable)",
+          "sr": 12,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "TAN of Deductor",
+          "sr": 13,
+          "format": "text",
+          "source": "deductor.tan",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "Receipt number (eight digit) provided by TIN",
+          "sr": 14,
+          "format": "text",
+          "source": null,
+          "maxLength": 8
+        },
+        {
+          "name": "PAN of Deductor",
+          "sr": 15,
+          "format": "text",
+          "source": "deductor.pan",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "Assessment Yr",
+          "sr": 16,
+          "format": "text",
+          "source": "batch.assessmentYear",
+          "required": true
+        },
+        {
+          "name": "Financial Yr",
+          "sr": 17,
+          "format": "text",
+          "source": "batch.fyCode",
+          "required": true
+        },
+        {
+          "name": "Period",
+          "sr": 18,
+          "format": "text",
+          "source": "batch.period",
+          "required": true,
+          "maxLength": 2
+        },
+        {
+          "name": "Name of  Deductor",
+          "sr": 19,
+          "format": "text",
+          "source": "deductor.name",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "Deductor's Branch/ Division",
+          "sr": 20,
+          "format": "text",
+          "source": "deductor.branchDivision",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "Deductor's  Address1",
+          "sr": 21,
+          "format": "text",
+          "source": "deductor.addressLine1",
+          "required": true,
+          "maxLength": 25
+        },
+        {
+          "name": "Deductor's  Address2",
+          "sr": 22,
+          "format": "text",
+          "source": "deductor.addressLine2",
+          "maxLength": 25
+        },
+        {
+          "name": "Deductor's  Address3",
+          "sr": 23,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Deductor's  Address4",
+          "sr": 24,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Deductor's  Address5",
+          "sr": 25,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Deductor's Address - State",
+          "sr": 26,
+          "format": "text",
+          "source": "deductor.stateCode",
+          "required": true
+        },
+        {
+          "name": "Deductor's Address - Pincode",
+          "sr": 27,
+          "format": "text",
+          "source": "deductor.pinCode",
+          "required": true
+        },
+        {
+          "name": "Deductor's Email ID",
+          "sr": 28,
+          "format": "text",
+          "source": "deductor.email",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "Deductor 's STD code",
+          "sr": 29,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Deductor 's Tel-Phone No",
+          "sr": 30,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Change of Address of  Deductor since last Return",
+          "sr": 31,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Deductor   Type",
+          "sr": 32,
+          "format": "text",
+          "source": "deductor.deductorCategory",
+          "required": true,
+          "maxLength": 1
+        },
+        {
+          "name": "Name of Person responsible for Deduction",
+          "sr": 33,
+          "format": "text",
+          "source": "deductor.responsiblePersonName",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "Designation of the Person responsible for Deduction",
+          "sr": 34,
+          "format": "text",
+          "source": "deductor.designation",
+          "required": true,
+          "maxLength": 20
+        },
+        {
+          "name": "Responsible Person's  Address1",
+          "sr": 35,
+          "format": "text",
+          "source": "deductor.responsibleAddress",
+          "required": true,
+          "maxLength": 25
+        },
+        {
+          "name": "Responsible Person's  Address2",
+          "sr": 36,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Responsible Person's  Address3",
+          "sr": 37,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Responsible Person's  Address4",
+          "sr": 38,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Responsible Person's  Address5",
+          "sr": 39,
+          "format": "text",
+          "source": null,
+          "maxLength": 25
+        },
+        {
+          "name": "Responsible Person's State",
+          "sr": 40,
+          "format": "text",
+          "source": "deductor.stateCode",
+          "required": true
+        },
+        {
+          "name": "Responsible Person's PIN",
+          "sr": 41,
+          "format": "text",
+          "source": "deductor.pinCode",
+          "required": true
+        },
+        {
+          "name": "Responsible Person's Email ID -1",
+          "sr": 42,
+          "format": "text",
+          "source": "deductor.email",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "Mobile number",
+          "sr": 43,
+          "format": "text",
+          "source": "deductor.mobile",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "Responsible Person's STD CODE",
+          "sr": 44,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Responsible Person's Tel-Phone No:",
+          "sr": 45,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Change of Address of Responsible person since last Return",
+          "sr": 46,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Batch Total of - Total of Deposit Amount as per Challan",
+          "sr": 47,
+          "format": "paise_rupees",
+          "source": "batch.totalDepositPaise",
+          "required": true
+        },
+        {
+          "name": "Unmatched challan count",
+          "sr": 48,
+          "format": "text",
+          "source": null,
+          "maxLength": 9
+        },
+        {
+          "name": "Count of Salary Details  Records (Not applicable)",
+          "sr": 49,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Batch Total of - Gross Total Income as per Salary Detail (Not applicable)",
+          "sr": 50,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "AO Approval",
+          "sr": 51,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Whether regular statement for Form 26Q filed for earlier period",
+          "sr": 52,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Last Deductor Type",
+          "sr": 53,
+          "format": "text",
+          "source": null,
+          "maxLength": 1
+        },
+        {
+          "name": "State Name",
+          "sr": 54,
+          "format": "text",
+          "source": null,
+          "maxLength": 2
+        },
+        {
+          "name": "PAO Code",
+          "sr": 55,
+          "format": "text",
+          "source": null,
+          "maxLength": 20
+        },
+        {
+          "name": "DDO Code",
+          "sr": 56,
+          "format": "text",
+          "source": null,
+          "maxLength": 20
+        },
+        {
+          "name": "Ministry Name",
+          "sr": 57,
+          "format": "text",
+          "source": null,
+          "maxLength": 3
+        },
+        {
+          "name": "Ministry Name Other",
+          "sr": 58,
+          "format": "text",
+          "source": null,
+          "maxLength": 150
+        },
+        {
+          "name": "PAN of Responsible Person",
+          "sr": 59,
+          "format": "text",
+          "source": "deductor.responsiblePersonPan",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "PAO Registration No",
+          "sr": 60,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "DDO Registration No",
+          "sr": 61,
+          "format": "text",
+          "source": null,
+          "maxLength": 10
+        },
+        {
+          "name": "Employer  / Deductor's STD code (Alternate)",
+          "sr": 62,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Employer  / Deductor 's Tel-Phone No. (Alternate)",
+          "sr": 63,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Employer  / Deductor Email ID (Alternate)",
+          "sr": 64,
+          "format": "text",
+          "source": null,
+          "maxLength": 75
+        },
+        {
+          "name": "Responsible Person's STD Code (Alternate)",
+          "sr": 65,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Responsible Person's Tel-Phone No. (Alternate)",
+          "sr": 66,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Responsible Person's Email ID (Alternate)",
+          "sr": 67,
+          "format": "text",
+          "source": null,
+          "maxLength": 75
+        },
+        {
+          "name": "Account Office Identification Number (AIN) of PAO/ TO/ CDDO",
+          "sr": 68,
+          "format": "text",
+          "source": null,
+          "maxLength": 7
+        },
+        {
+          "name": "Goods and Service Tax Number (GSTN)",
+          "sr": 69,
+          "format": "text",
+          "source": "deductor.gstin",
+          "maxLength": 15
+        },
+        {
+          "name": "Count of Section 194P Detail Records (Not applicable)",
+          "sr": 70,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Batch Total of - Gross Total Income as per Section 194P Detail (Not applicable)",
+          "sr": 71,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Record Hash (Not applicable)",
+          "sr": 72,
+          "format": "text",
+          "source": null
+        }
+      ]
+    },
+    {
+      "code": "CD",
+      "scope": "perChallan",
+      "fields": [
+        {
+          "name": "Line Number",
+          "sr": 1,
+          "format": "integer",
+          "source": "@line",
+          "required": true
+        },
+        {
+          "name": "Record Type",
+          "sr": 2,
+          "format": "text",
+          "value": "CD",
+          "maxLength": 2
+        },
+        {
+          "name": "Batch Number",
+          "sr": 3,
+          "format": "integer",
+          "value": "1"
+        },
+        {
+          "name": "Challan-Detail Record Number",
+          "sr": 4,
+          "format": "integer",
+          "source": "challan.index",
+          "required": true
+        },
+        {
+          "name": "Count of Deductee / Party Records",
+          "sr": 5,
+          "format": "integer",
+          "source": "challan.deducteeCount",
+          "required": true
+        },
+        {
+          "name": "NIL Challan Indicator",
+          "sr": 6,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Challan Updation Indicator (Not applicable)",
+          "sr": 7,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 3",
+          "sr": 8,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 4",
+          "sr": 9,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 5",
+          "sr": 10,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Last Bank Challan No ( Used for Verification) (Not applicable)",
+          "sr": 11,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Bank Challan No",
+          "sr": 12,
+          "format": "text",
+          "source": "challan.serialNo"
+        },
+        {
+          "name": "Last Transfer Voucher No ( Used for Verification) (Not applicable)",
+          "sr": 13,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "DDO serial number of Form No. 24G",
+          "sr": 14,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "Last Bank-Branch Code/ Form 24G Receipt Number ( Used for Verification) (Not applicable)",
+          "sr": 15,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Bank-Branch Code/ Form 24G Receipt Number",
+          "sr": 16,
+          "format": "text",
+          "source": "challan.bsrCode",
+          "required": true
+        },
+        {
+          "name": "Last Date of 'Bank Challan No / Transfer Voucher No' ( Used for Verification) (Not applicable)",
+          "sr": 17,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Date of 'Bank Challan / Transfer Voucher'",
+          "sr": 18,
+          "format": "date_ddmmyyyy",
+          "source": "challan.depositDate",
+          "required": true
+        },
+        {
+          "name": "Filler 6",
+          "sr": 19,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 7",
+          "sr": 20,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Section",
+          "sr": 21,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "'Oltas  TDS / TCS -Income Tax '",
+          "sr": 22,
+          "format": "paise_rupees",
+          "source": "challan.tdsPrincipalPaise",
+          "required": true
+        },
+        {
+          "name": "'Oltas TDS / TCS  -Surcharge '",
+          "sr": 23,
+          "format": "paise_rupees",
+          "source": "challan.surchargePaise",
+          "required": true
+        },
+        {
+          "name": "'Oltas TDS / TCS - Cess'",
+          "sr": 24,
+          "format": "paise_rupees",
+          "source": "challan.cessPaise",
+          "required": true
+        },
+        {
+          "name": "Oltas TDS / TCS - Interest Amount",
+          "sr": 25,
+          "format": "paise_rupees",
+          "source": "challan.interestPaise",
+          "required": true
+        },
+        {
+          "name": "Oltas TDS / TCS - Others (amount)",
+          "sr": 26,
+          "format": "paise_rupees",
+          "source": "challan.penaltyOtherPaise",
+          "required": true
+        },
+        {
+          "name": "Total of Deposit Amount as per Challan/Transfer Voucher Number  (  'Oltas TDS/ TCS -Income Tax ' +  'Oltas TDS / TCS  -Surcharge ' +  'Oltas TDS/ TCS - Cess'  +  Oltas TDS/ TCS - Interest Amount + Fee + Oltas TDS/ TCS - Others (amount)",
+          "sr": 27,
+          "format": "paise_rupees",
+          "source": "challan.totalPaise",
+          "required": true
+        },
+        {
+          "name": "Last Total of Deposit Amount as per Challan ( Used for Verification) (Not applicable)",
+          "sr": 28,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Total Tax Deposit Amount as per deductee annexure  (Total Sum of column no. 421)",
+          "sr": 29,
+          "format": "rupees_2dp",
+          "source": "challan.depositedTotalPaise",
+          "required": true
+        },
+        {
+          "name": "'TDS / TCS -Income Tax '",
+          "sr": 30,
+          "format": "rupees_2dp",
+          "source": "challan.tdsTotalPaise",
+          "required": true
+        },
+        {
+          "name": "'TDS / TCS -Surcharge '",
+          "sr": 31,
+          "format": "rupees_2dp",
+          "source": "challan.surchargeTotalPaise",
+          "required": true
+        },
+        {
+          "name": "'TDS / TCS - Cess'",
+          "sr": 32,
+          "format": "rupees_2dp",
+          "source": "challan.cessTotalPaise",
+          "required": true
+        },
+        {
+          "name": "Sum of 'Total Income Tax Deducted at Source' (TDS   - Income Tax )",
+          "sr": 33,
+          "format": "rupees_2dp",
+          "source": "challan.totalTaxTotalPaise",
+          "required": true
+        },
+        {
+          "name": "TDS / TCS - Interest Amount",
+          "sr": 34,
+          "format": "paise_rupees",
+          "source": "challan.interestPaise",
+          "required": true
+        },
+        {
+          "name": "TDS / TCS - Others (amount)",
+          "sr": 35,
+          "format": "paise_rupees",
+          "source": "challan.penaltyOtherPaise",
+          "required": true
+        },
+        {
+          "name": "Cheque / DD No. (if any)",
+          "sr": 36,
+          "format": "integer",
+          "source": null
+        },
+        {
+          "name": "By Book entry / Cash",
+          "sr": 37,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Remarks",
+          "sr": 38,
+          "format": "text",
+          "source": null,
+          "maxLength": 14
+        },
+        {
+          "name": "Fee",
+          "sr": 39,
+          "format": "paise_rupees",
+          "source": "challan.lateFeePaise"
+        },
+        {
+          "name": "Minor Head of Challan",
+          "sr": 40,
+          "format": "integer",
+          "source": "challan.paymentClassification"
+        },
+        {
+          "name": "Record Hash (Not applicable)",
+          "sr": 41,
+          "format": "text",
+          "source": null
+        }
+      ]
+    },
+    {
+      "code": "DD",
+      "scope": "perDeductee",
+      "fields": [
+        {
+          "name": "Line Number",
+          "sr": 1,
+          "format": "integer",
+          "source": "@line",
+          "required": true
+        },
+        {
+          "name": "Record Type",
+          "sr": 2,
+          "format": "text",
+          "value": "DD",
+          "maxLength": 2
+        },
+        {
+          "name": "Batch Number",
+          "sr": 3,
+          "format": "integer",
+          "value": "1"
+        },
+        {
+          "name": "Challan-Detail Record Number",
+          "sr": 4,
+          "format": "integer",
+          "source": "challan.index",
+          "required": true
+        },
+        {
+          "name": "Deductee / Party Detail Record No",
+          "sr": 5,
+          "format": "integer",
+          "source": "deductee.seqNo",
+          "required": true
+        },
+        {
+          "name": "Mode",
+          "sr": 6,
+          "format": "text",
+          "value": "O",
+          "maxLength": 1
+        },
+        {
+          "name": "Employee Serial No(Not applicable)",
+          "sr": 7,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Deductee Code",
+          "sr": 8,
+          "format": "text",
+          "source": "deductee.code",
+          "required": true
+        },
+        {
+          "name": "Last Employee / Party PAN ( Used for Verification) (Not applicable)",
+          "sr": 9,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Deductee's PAN",
+          "sr": 10,
+          "format": "text",
+          "source": "deductee.pan",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "Last Deductee Ref. No. (Not applicable)",
+          "sr": 11,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Deductee Ref. No.",
+          "sr": 12,
+          "format": "text",
+          "source": "deductee.refNo",
+          "maxLength": 10
+        },
+        {
+          "name": "Name of deductee",
+          "sr": 13,
+          "format": "text",
+          "source": "deductee.name",
+          "required": true,
+          "maxLength": 75
+        },
+        {
+          "name": "TDS / TCS -Income Tax for the period",
+          "sr": 14,
+          "format": "rupees_2dp",
+          "source": "txn.tdsPaise",
+          "required": true
+        },
+        {
+          "name": "TDS / TCS -Surcharge  for the period",
+          "sr": 15,
+          "format": "rupees_2dp",
+          "source": "txn.surchargePaise",
+          "required": true
+        },
+        {
+          "name": "Health and Education Cess",
+          "sr": 16,
+          "format": "rupees_2dp",
+          "source": "txn.cessPaise",
+          "required": true
+        },
+        {
+          "name": "Total Income Tax Deducted at Source TDS / TCS Income Tax",
+          "sr": 17,
+          "format": "rupees_2dp",
+          "source": "txn.totalTaxPaise",
+          "required": true
+        },
+        {
+          "name": "Last Total Income Tax Deducted at Source (Income Tax+ Field no. 15 + Field no. 16)  ( Used for Verification) (Not applicable)",
+          "sr": 18,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Total Tax Deposited",
+          "sr": 19,
+          "format": "rupees_2dp",
+          "source": "txn.depositedPaise",
+          "required": true
+        },
+        {
+          "name": "Last Total Tax Deposited  ( Used for Verification) (Not applicable)",
+          "sr": 20,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Total Value of Purchase (Not applicable)",
+          "sr": 21,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of Payment  / Credit  ( Rs.)",
+          "sr": 22,
+          "format": "rupees_2dp",
+          "source": "txn.grossPaise",
+          "required": true
+        },
+        {
+          "name": "Date on which Amount paid / Credited",
+          "sr": 23,
+          "format": "date_ddmmyyyy",
+          "source": "txn.paymentDate",
+          "required": true
+        },
+        {
+          "name": "Date on which tax Deducted / Collected",
+          "sr": 24,
+          "format": "date_ddmmyyyy",
+          "source": "txn.deductionDate"
+        },
+        {
+          "name": "Date of Deposit (Not applicable)",
+          "sr": 25,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Rate at which Tax Deducted / Collected",
+          "sr": 26,
+          "format": "rate_4dp",
+          "source": "txn.rateBp",
+          "required": true
+        },
+        {
+          "name": "Grossing up Indicator (Not applicable)",
+          "sr": 27,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Book Entry / Cash Indicator",
+          "sr": 28,
+          "format": "text",
+          "value": "N",
+          "maxLength": 1
+        },
+        {
+          "name": "Date of furnishing Tax Deduction Certificate (Not applicable)",
+          "sr": 29,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Remarks 1  (Reason for non-deduction / lower deduction/ higher deduction/threshold)",
+          "sr": 30,
+          "format": "text",
+          "source": "txn.nonDeductionReason",
+          "maxLength": 1
+        },
+        {
+          "name": "Remarks 2 (For future use)",
+          "sr": 31,
+          "format": "text",
+          "source": null,
+          "maxLength": 1
+        },
+        {
+          "name": "Remarks 3 (For future use)",
+          "sr": 32,
+          "format": "text",
+          "source": null,
+          "maxLength": 14
+        },
+        {
+          "name": "Section Code under which payment made",
+          "sr": 33,
+          "format": "text",
+          "source": "txn.section"
+        },
+        {
+          "name": "Certificate number issued by the Assessing Officer u/s 197 for non-deduction/lower deduction.",
+          "sr": 34,
+          "format": "text",
+          "source": "txn.ldcCertificateNo",
+          "maxLength": 10
+        },
+        {
+          "name": "Filler 1",
+          "sr": 35,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 2",
+          "sr": 36,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 3",
+          "sr": 37,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 4",
+          "sr": 38,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 5",
+          "sr": 39,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 6",
+          "sr": 40,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 7",
+          "sr": 41,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 8",
+          "sr": 42,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal in excess of Rs. 1 crore as referred to in section 194N (in cases not covered by the first proviso or third proviso to section 194N)",
+          "sr": 43,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal which is in excess of Rs. 20 lakh but does not exceed Rs. 1 crore for cases covered by sub- clause (a) of clause (ii) of first proviso to section 194N (except co-operative societies)",
+          "sr": 44,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal in excess of Rs. 1 crore for cases covered by sub clause (b) of clause (ii) of first proviso to section 194N (except co-operative societies)",
+          "sr": 45,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal in excess of Rs. 3 crore in case of co-operative societies as covered by third proviso to section 194N (in cases not covered by the first proviso to section 194N)",
+          "sr": 46,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal which is in excess of Rs. 20 lakh but does not exceed Rs. 3 crore for cases covered by sub-clause (a) of clause (ii) of first proviso read with third proviso to section 194N (in case of co-operative societies)",
+          "sr": 47,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Amount of cash withdrawal which is in excess of Rs. 3 crore for cases covered by sub-clause (b) of clause (ii) of first proviso read with third proviso to section 194N (in case of co-operative societies)",
+          "sr": 48,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 14",
+          "sr": 49,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 15",
+          "sr": 50,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 16",
+          "sr": 51,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 17",
+          "sr": 52,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Filler 18",
+          "sr": 53,
+          "format": "text",
+          "source": null
+        },
+        {
+          "name": "Record Hash (Not applicable)",
+          "sr": 54,
+          "format": "text",
+          "source": null
+        }
+      ]
+    }
+  ],
   "fvu": null,
-  "_note": "Placeholder. Record definitions, FVU arguments and success/error patterns must be copied from the official Protean FVU 9.5 Form 26Q file-format and FVU user documentation, then status changed to 'verified' with sourceDocuments filled in. Until then no statement or FVU run is produced."
+  "_note": "Generated by scripts/build-26q-spec.py from the official layout. Not verified: the FVU 9.5 has not validated a statement built from this spec. Open points: file header field count (layout lists 18, its example says 16); file name template; FVU arguments; the rule for PAN not available (PAN application or not available codes); the deductee record number scope; the state code format; minor head codes; the field 52 answer (earlier regular statement); the field sizes of DD 8 (deductee code) and DD 33 (section), which are smaller than their official values. The spec must stay UNVERIFIED until FVU validation succeeds."
 }

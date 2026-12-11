@@ -10,7 +10,7 @@ Form 26Q, FY 2025-26, Q2 are the defaults.
 
 ## Status
 
-### Implemented and tested (80 automated tests pass)
+### Implemented and tested (90 automated tests pass)
 - **Authentication**: scrypt password hashes, server-side sessions (token stored as SHA-256), HttpOnly/SameSite=Strict cookies,
   CSRF tokens on every state change, login rate limit, lockout after 5 failures, generic error messages.
 - **Roles and isolation**: super admin, company admin, accountant, reviewer, read-only. Users without membership get 404.
@@ -71,7 +71,7 @@ Form 26Q, FY 2025-26, Q2 are the defaults.
 - **Deployment files**: Docker and Nginx were written but not built or run in this environment (Docker is not available here).
 
 ### Not implemented in this release
-- **Official e-TDS file layout** for 26Q: `specs/26Q/fvu-9.5.json` is a placeholder with `status: "UNVERIFIED"`. Generation is refused until the spec is filled from the official documents.
+- **Official e-TDS file layout** for 26Q: `specs/26Q/fvu-9.5.json` is generated from the official v7.8 layout (`specs/26Q/source/layout-v7.8.json`) by `scripts/build-26q-spec.py`. It has the file header, batch header, one challan record per challan followed by its deductee records, with the official field positions. It stays `status: "UNVERIFIED"` until the official FVU validates a statement built from it. Generation is refused until then.
 - **Official FVU invocation**: the `fvu.args`, `outputExtension`, `successPattern` and `errorPattern` fields in the spec are empty.
 - **Next.js / React / Tailwind / shadcn frontend**: not built. The console in `public/` is an interim operator UI.
 - Form 24Q, 27Q, 27EQ; correction returns (both need official specs and data; the form registry marks them).
@@ -96,7 +96,7 @@ qualified person before filing. The application does not compute them yet.
 ## Verification performed
 
 ```
-npm test        # 80 tests: unit (28), spec/FVU-harness/packaging (16), HTTP integration (15), compliance (7),
+npm test        # 90 tests: unit (28), spec/FVU-harness/packaging (16), HTTP integration (15), compliance (7), 26Q spec (9),
                 # feature endpoints (13), queue via Redis and BullMQ (1). Needs PostgreSQL and Redis running.
 npm run typecheck
 ```
@@ -170,7 +170,7 @@ src/
   middleware/                session/CSRF/RBAC, error mapping
   routes/                    auth and company-scoped API
   scripts/create-admin.ts
-specs/26Q/fvu-9.5.json       placeholder spec (UNVERIFIED)
+specs/26Q/fvu-9.5.json       generated spec from the official 26Q v7.8 layout (UNVERIFIED until FVU validation)
 public/                      operator console
 deploy/                      Nginx config, proxy include
 scripts/backup.sh            database and data backup

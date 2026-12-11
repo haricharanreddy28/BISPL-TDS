@@ -15,7 +15,7 @@ import * as L from './ledger';
 import { DomainError } from './ledger';
 import { validateForReturn } from './returnValidation';
 import { loadSpec, assertVerified, SpecNotVerifiedError, RenderError, EtdsSpec } from '../spec/etds';
-import { renderReturn } from './statement';
+import { renderReturn, todayIso } from './statement';
 import { runFvu, checkAvailability } from './fvu';
 import { audit } from './audit';
 
@@ -33,20 +33,20 @@ export async function createQueuedRun(returnId: string, jobId: string | null): P
 }
 
 async function saveRun(runId: string | null, returnId: string, f: {
-  status: string; message: string; inputSha?: string; jarSha?: string | null; fvuVersion?: string | null;
+  status: string; message: string; inputSha?: string; fileDate?: string; jarSha?: string | null; fvuVersion?: string | null;
   outputSha?: string | null; exitCode?: number | null; logPath?: string | null; outputPath?: string | null;
 }): Promise<string> {
   if (runId) {
     await pool.query(
       `UPDATE fvu_runs SET status=$2, message=$3, input_sha256=COALESCE($4, input_sha256), fvu_jar_sha256=$5, fvu_version=$6,
-         output_sha256=$7, exit_code=$8, log_path=$9, output_path=$10, finished_at=now() WHERE id=$1`,
-      [runId, f.status, f.message, f.inputSha ?? null, f.jarSha ?? null, f.fvuVersion ?? null, f.outputSha ?? null, f.exitCode ?? null, f.logPath ?? null, f.outputPath ?? null]);
+         output_sha256=$7, exit_code=$8, log_path=$9, output_path=$10, file_date=COALESCE($11::date, file_date), finished_at=now() WHERE id=$1`,
+      [runId, f.status, f.message, f.inputSha ?? null, f.jarSha ?? null, f.fvuVersion ?? null, f.outputSha ?? null, f.exitCode ?? null, f.logPath ?? null, f.outputPath ?? null, f.fileDate ?? null]);
     return runId;
   }
   const r = await pool.query(
-    `INSERT INTO fvu_runs (return_id, status, input_sha256, message, fvu_jar_sha256, fvu_version, output_sha256, exit_code, log_path, output_path, finished_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now()) RETURNING id`,
-    [returnId, f.status, f.inputSha ?? '', f.message, f.jarSha ?? null, f.fvuVersion ?? null, f.outputSha ?? null, f.exitCode ?? null, f.logPath ?? null, f.outputPath ?? null]);
+    `INSERT INTO fvu_runs (return_id, status, input_sha256, message, fvu_jar_sha256, fvu_version, output_sha256, exit_code, log_path, output_path, file_date, finished_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::date,now()) RETURNING id`,
+    [returnId, f.status, f.inputSha ?? '', f.message, f.jarSha ?? null, f.fvuVersion ?? null, f.outputSha ?? null, f.exitCode ?? null, f.logPath ?? null, f.outputPath ?? null, f.fileDate ?? null]);
   return r.rows[0].id;
 }
 
@@ -76,9 +76,10 @@ export async function executeFvuRun(params: { companyId: string; returnId: strin
   }
   if (!spec.inputFileName) throw new DomainError('Spec is missing inputFileName', 500);
 
+  const fileDate = todayIso();
   let rendered;
   try {
-    rendered = renderReturn(spec, data);
+    rendered = renderReturn(spec, data, fileDate);
   } catch (e) {
     if (e instanceof RenderError) {
       await saveRun(runId, returnId, { status: 'failed', message: 'Statement has field-level errors' });
@@ -109,7 +110,7 @@ export async function executeFvuRun(params: { companyId: string; returnId: strin
   }
 
   await saveRun(id, returnId, {
-    status: result.status, message: result.message, inputSha, jarSha: result.jarSha256, fvuVersion: result.fvuVersion,
+    status: result.status, message: result.message, inputSha, fileDate, jarSha: result.jarSha256, fvuVersion: result.fvuVersion,
     outputSha: result.fvuSha256, exitCode: result.exitCode, logPath, outputPath,
   });
   const newStatus = result.status === 'validated' ? 'fvu_validated' : result.status === 'blocked' ? ret.status : 'fvu_failed';

@@ -2,21 +2,28 @@
  * Spec-driven e-TDS statement renderer.
  *
  * The official record layout (record codes, field order, positions, delimiters, encoding, line endings and
- * FVU invocation) is NOT part of this code. It lives in specs/<FORM>/<fvu-version>.json and must be copied from
- * the official Protean / NSDL-TIN file-format specification for that form, financial year and FVU version.
+ * FVU invocation) is NOT part of this code. It lives in specs/<FORM>/fvu-<version>.json and is derived from the
+ * official Protean / TIN file-format workbook (see specs/26Q/source/layout-v7.8.json). A spec whose status is not
+ * "verified" cannot be used to produce a production statement.
  *
- * A spec whose status is not "verified" cannot be used to produce a production statement. The renderer itself is
- * pure and is exercised in tests with an explicitly synthetic fixture spec.
+ * Record order: records with scope "once" are written once; a "perChallan" record is followed by the
+ * "perDeductee" records that belong to that challan, in the order given by the spec.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type FieldFormat = 'text' | 'integer' | 'rupees_2dp' | 'paise_rupees' | 'date_ddmmyyyy' | 'date_yyyymmdd' | 'rate_percent';
+export type FieldFormat =
+  | 'text' | 'integer' | 'rupees_2dp' | 'paise_rupees' | 'rate_4dp' | 'date_ddmmyyyy' | 'date_yyyymmdd' | 'rate_percent';
 
 export interface FieldDef {
+  /** Field name as printed in the official layout. */
   name: string;
-  /** Dotted path into the render context, e.g. "deductor.tan", "txn.tdsPaise", "challan.serialNo". */
-  source: string;
+  /** Position in the official layout (1-based). Informational. */
+  sr?: number;
+  /** Dotted path into the render context. "@line" is the running line number. Omit or null for an empty field. */
+  source?: string | null;
+  /** Constant value written as-is (e.g. "FH", "NS1", "N"). Takes precedence over source. */
+  value?: string;
   format: FieldFormat;
   required?: boolean;
   /** Fixed-width layout only. */
@@ -27,8 +34,7 @@ export interface FieldDef {
 
 export interface RecordDef {
   code: string;
-  /** once: one record. perChallan: one per challan. perTransaction: one per TDS transaction (with its challan link). */
-  scope: 'once' | 'perChallan' | 'perTransaction';
+  scope: 'once' | 'perChallan' | 'perDeductee';
   fields: FieldDef[];
 }
 
@@ -78,7 +84,12 @@ export function assertVerified(spec: EtdsSpec): void {
   if (spec.status !== 'verified') throw new SpecNotVerifiedError(spec.form, spec.status);
 }
 
-export type Ctx = Record<string, Record<string, unknown>>;
+/** Nested render context: once-records by code, and one entry per challan with its deductee contexts. */
+export interface Ctx { [key: string]: unknown }
+export interface StatementContext {
+  once: Record<string, Ctx>;
+  challans: { ctx: Ctx; deductees: Ctx[] }[];
+}
 
 export class RenderError extends Error {
   constructor(public readonly issues: { record: string; index: number; field: string; message: string }[]) {
@@ -87,30 +98,36 @@ export class RenderError extends Error {
   }
 }
 
-function formatValue(value: unknown, format: FieldFormat): string {
-  if (value === null || value === undefined) return '';
+function formatValue(value: unknown, format: FieldFormat): { text: string; error?: string } {
+  if (value === null || value === undefined || value === '') return { text: '' };
   switch (format) {
     case 'text':
-      return String(value);
+      return { text: String(value) };
     case 'integer':
-      return String(Math.trunc(Number(value)));
+      return { text: String(Math.trunc(Number(value))) };
     case 'rupees_2dp':
-      return (Number(value) / 100).toFixed(2);
-    case 'paise_rupees':
-      // Whole rupees, as required for TDS amounts that are rounded to the rupee.
-      return String(Math.round(Number(value) / 100));
+      return { text: (Number(value) / 100).toFixed(2) };
+    case 'paise_rupees': {
+      const paise = Number(value);
+      if (paise % 100 !== 0) return { text: '', error: 'must be a whole rupee amount (no paise)' };
+      return { text: String(paise / 100) };
+    }
     case 'rate_percent':
-      return (Number(value) / 100).toFixed(2);
+      return { text: (Number(value) / 100).toFixed(2) };
+    case 'rate_4dp':
+      // Input is basis points: 200 means 2.00 per cent, written as 2.0000.
+      return { text: (Number(value) / 100).toFixed(4) };
     case 'date_ddmmyyyy': {
       const [y, m, d] = String(value).split('-');
-      return `${d}/${m}/${y}`;
+      return { text: `${d}${m}${y}` };
     }
     case 'date_yyyymmdd':
-      return String(value).replace(/-/g, '');
+      return { text: String(value).replace(/-/g, '') };
   }
 }
 
-function getPath(ctx: Ctx, source: string): unknown {
+function getPath(ctx: Ctx | undefined, source: string): unknown {
+  if (!ctx) return undefined;
   const [root, ...rest] = source.split('.');
   let cur: unknown = ctx[root];
   for (const key of rest) {
@@ -128,41 +145,70 @@ function sanitiseText(s: string, spec: EtdsSpec): string {
 }
 
 /**
- * Renders the statement body for the given data. Each record type is emitted in the order given by the spec.
- * Returns the file content and per-record counts. Throws RenderError listing every missing or invalid field.
+ * Renders the statement body. Throws RenderError listing every missing or invalid field.
+ * Returns the file content and the number of records written per record code.
  */
-export function renderStatement(spec: EtdsSpec, data: { contexts: Ctx[][] }): { content: string; counts: Record<string, number> } {
+export function renderStatement(spec: EtdsSpec, data: { contexts: StatementContext }): { content: string; counts: Record<string, number> } {
   const issues: { record: string; index: number; field: string; message: string }[] = [];
   const lines: string[] = [];
   const counts: Record<string, number> = {};
+  let lineNo = 0;
 
-  spec.records.forEach((rec, recIdx) => {
-    const contexts = data.contexts[recIdx] ?? [];
-    counts[rec.code] = 0;
-    contexts.forEach((ctx, index) => {
-      const values: string[] = [];
-      rec.fields.forEach((f) => {
+  const emit = (rec: RecordDef, ctx: Ctx | undefined, index: number) => {
+    lineNo += 1;
+    const values: string[] = [];
+    rec.fields.forEach((f) => {
+      let text: string;
+      if (f.value !== undefined) {
+        text = f.value;
+      } else if (f.source === '@line') {
+        text = String(lineNo);
+      } else if (!f.source) {
+        text = '';
+      } else {
         const raw = getPath(ctx, f.source);
-        const isEmpty = raw === undefined || raw === null || raw === '';
-        if (isEmpty && f.required) {
-          issues.push({ record: rec.code, index, field: f.name, message: `${f.name} is mandatory` });
-        }
-        let text = sanitiseText(formatValue(raw, f.format), spec);
-        if (f.maxLength && text.length > f.maxLength) {
-          issues.push({ record: rec.code, index, field: f.name, message: `${f.name} exceeds ${f.maxLength} characters` });
-        }
-        if (spec.layout === 'fixed' && f.width) {
-          text = f.align === 'right' ? text.padStart(f.width) : text.padEnd(f.width);
-          if (text.length > f.width) {
-            issues.push({ record: rec.code, index, field: f.name, message: `${f.name} does not fit width ${f.width}` });
-          }
-        }
-        values.push(text);
-      });
-      lines.push(spec.layout === 'delimited' ? values.join(spec.delimiter ?? '^') : values.join(''));
-      counts[rec.code] += 1;
+        const formatted = formatValue(raw, f.format);
+        if (formatted.error) issues.push({ record: rec.code, index, field: f.name, message: `${f.name} ${formatted.error}` });
+        if (!formatted.text && f.required) issues.push({ record: rec.code, index, field: f.name, message: `${f.name} is mandatory` });
+        text = sanitiseText(formatted.text, spec);
+      }
+      if (f.maxLength && text.length > f.maxLength) {
+        issues.push({ record: rec.code, index, field: f.name, message: `${f.name} exceeds ${f.maxLength} characters` });
+      }
+      if (spec.layout === 'fixed' && f.width) {
+        text = f.align === 'right' ? text.padStart(f.width) : text.padEnd(f.width);
+        if (text.length > f.width) issues.push({ record: rec.code, index, field: f.name, message: `${f.name} does not fit width ${f.width}` });
+      }
+      values.push(text);
     });
-  });
+    lines.push(spec.layout === 'delimited' ? values.join(spec.delimiter ?? '^') : values.join(''));
+    counts[rec.code] = (counts[rec.code] ?? 0) + 1;
+  };
+
+  let k = 0;
+  while (k < spec.records.length) {
+    const rec = spec.records[k];
+    if (rec.scope === 'once') {
+      emit(rec, data.contexts.once[rec.code], 0);
+      k += 1;
+      continue;
+    }
+    if (rec.scope === 'perDeductee') {
+      // A deductee record outside any challan group cannot be placed in the file.
+      issues.push({ record: rec.code, index: 0, field: '-', message: 'deductee record has no challan parent in the spec' });
+      k += 1;
+      continue;
+    }
+    // perChallan: the challan record, then the deductee records that follow it in the spec.
+    const children: RecordDef[] = [];
+    let j = k + 1;
+    while (j < spec.records.length && spec.records[j].scope === 'perDeductee') children.push(spec.records[j++]);
+    data.contexts.challans.forEach((group, ci) => {
+      emit(rec, group.ctx, ci);
+      group.deductees.forEach((ded, di) => children.forEach((child) => emit(child, ded, di)));
+    });
+    k = j;
+  }
 
   if (issues.length) throw new RenderError(issues);
   return { content: lines.map((l) => l + spec.lineEnding).join(''), counts };
