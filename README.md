@@ -111,11 +111,16 @@ Requirements: Node.js 22, PostgreSQL 14+ (16 tested), Java 17+ only when running
 
 ```bash
 npm install
-cp .env.example .env          # set DATABASE_URL, ENCRYPTION_KEY (base64 of 32 random bytes)
+cp .env.example .env          # set DATABASE_URL, ENCRYPTION_KEY (base64 of 32 random bytes), PORT
+npm run build                 # compiles to dist/; migrate and create-admin run from dist/
+set -a && . ./.env && set +a  # the app reads environment variables only; it does not load .env itself
 npm run migrate
 ADMIN_EMAIL=you@company.example ADMIN_NAME="Your Name" ADMIN_PASSWORD='at-least-12-characters' npm run create-admin
-npm run dev                   # http://localhost:8080
+npm run start                 # http://localhost:8080 (or the PORT in .env)
 ```
+
+The app does not read `.env` by itself, so load it into the shell (the `set -a` line) in every new terminal before starting it.
+`npm run dev` also works after that, but it runs `tsx watch` and does not need the build step.
 
 Tests use `TEST_DATABASE_URL` (default `postgres://barg:barg@localhost:5432/barg_tds_test`). The integration test **drops and
 recreates the public schema** of that database. Never point it at real data.
