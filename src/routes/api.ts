@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const { readFileSync } = fs;
 import { Router, Request, Response } from 'express';
 import express from 'express';
 import ExcelJS from 'exceljs';
@@ -11,20 +10,31 @@ import { audit } from '../services/audit';
 import * as L from '../services/ledger';
 import { DomainError } from '../services/ledger';
 import { parseCsv } from '../lib/csv';
-import { validateReturn } from '../services/appValidation';
-import { loadSpec, assertVerified, SpecNotVerifiedError, RenderError } from '../spec/etds';
+import { validateForReturn, latestRunFor } from '../services/returnValidation';
+import { loadSpec, assertVerified } from '../spec/etds';
 import { renderReturn } from '../services/statement';
-import { runFvu, checkAvailability } from '../services/fvu';
+import { checkAvailability } from '../services/fvu';
 import { buildFilingZip } from '../services/packaging';
+import { executeFvuRun, createQueuedRun, FORM, FVU_VERSION } from '../services/fvuPipeline';
+import { queueEnabled, enqueueFvuRun } from '../jobs/fvuQueue';
+import { encryptBytes, decryptBytes } from '../lib/crypto';
+import { parseRupees } from '../lib/money';
+import { validateTan, validateFinancialYear, parseIsoDate, financialYearForDate, quarterForDate } from '../lib/validators';
+import { REPORT_TYPES, ReportType, buildTable, buildBinaryReport, toCsv, toJson, toXlsx, toPdf } from '../services/reports';
+import { classifyQuarter, statementDueDate } from '../tds/compliance';
+
+const unwrapV = <T extends { ok: boolean }>(r: T & { error?: string }): string => {
+  if (!r.ok) throw new DomainError(r.error ?? 'Invalid value');
+  return (r as unknown as { value: string }).value;
+};
 import { createUser } from './auth';
+import { FORMS } from '../forms/registry';
 import { sha256Hex } from '../lib/crypto';
 
 export const apiRouter = Router();
 
 /** Route parameters are always single strings for these paths. */
 const P = (req: Request) => req.params as Record<string, string>;
-const FVU_VERSION = process.env.FVU_VERSION || '9.5';
-const FORM = '26Q';
 
 apiRouter.use(requireUser, requireCsrf);
 
@@ -32,28 +42,11 @@ const ok = (res: Response, body: unknown, status = 200) => res.status(status).js
 const qInt = (v: unknown): number | undefined => (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : undefined);
 const qFy = (v: unknown, dflt: string): string => (typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? v : dflt);
 
-/** Loads a return's data and runs the application-level checks on it. Shared by the GET, validate and FVU routes. */
-async function validateForReturn(companyId: string, ret: { id: string; financial_year: string; quarter: number }) {
-  const data = await L.loadReturnData(companyId, ret.financial_year, ret.quarter);
-  const validation = validateReturn({
-    financialYear: ret.financial_year,
-    quarter: ret.quarter,
-    company: {
-      name: data.company.name, tan: data.company.tan, pan: data.company.pan, addressLine1: data.company.addressLine1,
-      city: data.company.city, stateCode: data.company.stateCode, pinCode: data.company.pinCode, email: data.company.email,
-      phone: data.company.phone, responsiblePersonName: data.company.responsiblePersonName,
-      responsiblePersonPan: data.company.responsiblePersonPan, designation: data.company.designation, mobile: data.company.mobile,
-      responsibleAddress: data.company.responsibleAddress,
-    },
-    deductees: data.deductees.map((d) => ({ id: d.id, name: d.name, panAvailable: d.panAvailable, pan: d.pan })),
-    transactions: data.transactions,
-    challans: data.challans,
-  });
-  return { data, validation };
-}
 
 
 // ------------------------------------------------------------- companies & users
+
+apiRouter.get('/forms', (_req, res) => { ok(res, FORMS); });
 
 apiRouter.get('/companies', async (req, res, next) => {
   try { ok(res, await L.listCompaniesFor(req.user!.id, req.user!.isSuperAdmin)); } catch (e) { next(e); }
@@ -300,72 +293,41 @@ apiRouter.post('/companies/:companyId/returns/:returnId/validate', requireCompan
   } catch (e) { next(e); }
 });
 
-/** Loads the spec, runs the official FVU for the current data and records the attempt. The gate order matters. */
+/** Starts official validation. Inline when no REDIS_URL is set; otherwise queued and processed by the worker. */
 apiRouter.post('/companies/:companyId/returns/:returnId/fvu', requireCompany('generate'), async (req, res, next) => {
   try {
     const companyId = P(req).companyId;
     const ret = await L.getReturn(companyId, P(req).returnId);
-    const { data, validation: v } = await validateForReturn(companyId, ret);
-    if (data.transactions.length === 0) throw new DomainError('No TDS transactions in this quarter: file a NIL statement through TRACES instead of a ZIP', 422);
-    if (v.errorCount > 0) return void res.status(422).json({ error: 'Fix application-level errors before official validation', validation: v });
-
-    const runIns = async (status: string, message: string, extra: Record<string, unknown> = {}) => {
-      const r = await pool.query(
-        `INSERT INTO fvu_runs (return_id, status, input_sha256, message, fvu_version, exit_code, finished_at)
-         VALUES ($1,$2,$3,$4,$5,$6,now()) RETURNING id`,
-        [ret.id, status, String(extra.inputSha256 ?? ''), message, extra.fvuVersion ?? null, extra.exitCode ?? null]);
-      return r.rows[0].id as string;
-    };
-
-    let spec;
-    try {
-      spec = loadSpec(FORM, FVU_VERSION);
-      assertVerified(spec);
-    } catch (e) {
-      if (e instanceof SpecNotVerifiedError) {
-        await runIns('blocked', e.message);
-        await audit({ userId: req.user!.id, companyId, action: 'fvu_blocked', entity: 'return', entityId: ret.id, details: { reason: 'spec_not_verified' } });
-        return void res.status(409).json({ status: 'blocked', error: e.message });
-      }
-      throw e;
+    if (queueEnabled()) {
+      const runId = await createQueuedRun(ret.id, null);
+      await enqueueFvuRun({ companyId, returnId: ret.id, userId: req.user!.id, runId });
+      return void ok(res, { runId, status: 'queued', message: 'Official validation queued' }, 202);
     }
-    if (!spec.inputFileName) throw new DomainError('Spec is missing inputFileName', 500);
+    const r = await executeFvuRun({ companyId, returnId: ret.id, userId: req.user!.id });
+    ok(res, r.body, r.httpStatus);
+  } catch (e) { next(e); }
+});
 
-    let rendered;
-    try {
-      rendered = renderReturn(spec, data);
-    } catch (e) {
-      if (e instanceof RenderError) return void res.status(422).json({ error: 'The statement has field-level errors', issues: e.issues });
-      throw e;
-    }
-    const content = Buffer.from(rendered.content, spec.encoding);
-    const inputSha = sha256Hex(content);
-    const fileName = spec.inputFileName
-      .replace('{tan}', data.company.tan).replace('{fy}', ret.financial_year).replace('{quarter}', String(ret.quarter)).replace('{form}', FORM);
+apiRouter.get('/companies/:companyId/returns/:returnId/fvu-runs/:runId', requireCompany('read'), async (req, res, next) => {
+  try {
+    const ret = await L.getReturn(P(req).companyId, P(req).returnId);
+    const { rows } = await pool.query(
+      `SELECT id, status, message, exit_code, fvu_version, fvu_jar_sha256, input_sha256, output_sha256, job_id, started_at, finished_at
+         FROM fvu_runs WHERE id = $1 AND return_id = $2`, [P(req).runId, ret.id]);
+    if (!rows[0]) throw new DomainError('FVU run not found', 404);
+    ok(res, rows[0]);
+  } catch (e) { next(e); }
+});
 
-    const result = await runFvu(spec, { fileName, content });
-    const logDir = path.join(config.dataDir, 'logs');
-    fs.mkdirSync(logDir, { recursive: true, mode: 0o700 });
-    const runRow = await pool.query(
-      `INSERT INTO fvu_runs (return_id, status, fvu_jar_sha256, fvu_version, input_sha256, output_sha256, exit_code, message, log_path, finished_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NULL,now()) RETURNING id`,
-      [ret.id, result.status, result.jarSha256, result.fvuVersion, inputSha, result.fvuSha256, result.exitCode, result.message],
-    );
-    const runId: string = runRow.rows[0].id;
-    const logPath = path.join(logDir, `${runId}.log`);
-    fs.writeFileSync(logPath, result.log, { mode: 0o600 });
-    let outputPath: string | null = null;
-    if (result.status === 'validated' && result.fvuBytes) {
-      const outDir = path.join(config.dataDir, 'fvu');
-      fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
-      outputPath = path.join(outDir, `${runId}.fvu`);
-      fs.writeFileSync(outputPath, result.fvuBytes, { mode: 0o600 });
-    }
-    await pool.query('UPDATE fvu_runs SET log_path = $2, output_path = $3 WHERE id = $1', [runId, logPath, outputPath]);
-    const newStatus = result.status === 'validated' ? 'fvu_validated' : result.status === 'blocked' ? ret.status : 'fvu_failed';
-    await L.setReturnStatus(ret.id, newStatus);
-    await audit({ userId: req.user!.id, companyId, action: 'fvu_run', entity: 'return', entityId: ret.id, details: { status: result.status, runId } });
-    ok(res, { runId, status: result.status, message: result.message, errors: result.errors, fvuFileName: result.fvuFileName, fvuSha256: result.fvuSha256 }, result.status === 'validated' ? 200 : 422);
+/** The FVU log holds the messages FVU printed. It is encrypted at rest and decrypted only for validators and admins. */
+apiRouter.get('/companies/:companyId/returns/:returnId/fvu-runs/:runId/log', requireCompany('validate'), async (req, res, next) => {
+  try {
+    const ret = await L.getReturn(P(req).companyId, P(req).returnId);
+    const { rows } = await pool.query('SELECT log_path FROM fvu_runs WHERE id = $1 AND return_id = $2', [P(req).runId, ret.id]);
+    if (!rows[0]?.log_path || !fs.existsSync(rows[0].log_path)) throw new DomainError('No log for this run', 404);
+    const text = decryptBytes(fs.readFileSync(rows[0].log_path, 'utf8')).toString('utf8');
+    await audit({ userId: req.user!.id, companyId: P(req).companyId, action: 'fvu_log_viewed', entity: 'fvu_run', entityId: P(req).runId });
+    res.type('text/plain').send(text);
   } catch (e) { next(e); }
 });
 
@@ -373,8 +335,7 @@ apiRouter.post('/companies/:companyId/returns/:returnId/zip', requireCompany('ge
   try {
     const companyId = P(req).companyId;
     const ret = await L.getReturn(companyId, P(req).returnId);
-    const { rows } = await pool.query(`SELECT * FROM fvu_runs WHERE return_id = $1 ORDER BY started_at DESC LIMIT 1`, [ret.id]);
-    const run = rows[0];
+    const run = await latestRunFor(ret.id);
     if (!run || run.status !== 'validated' || !run.output_path) {
       throw new DomainError('ZIP is available only after the latest official FVU run has succeeded', 409);
     }
@@ -386,18 +347,24 @@ apiRouter.post('/companies/:companyId/returns/:returnId/zip', requireCompany('ge
     if (sha256Hex(content) !== run.input_sha256) {
       throw new DomainError('Data changed after the last official validation. Run FVU validation again before generating the ZIP.', 409);
     }
-    const fvuBytes = readFileSync(run.output_path);
+    const fvuBytes = decryptBytes(fs.readFileSync(run.output_path, 'utf8'));
     if (sha256Hex(fvuBytes) !== run.output_sha256) throw new DomainError('Stored FVU output failed its checksum; regenerate validation', 500);
 
-    const pkg = await buildFilingZip(
-      { status: 'validated', message: '', exitCode: run.exit_code, fvuFileName: `${data.company.tan}_${ret.financial_year}_Q${ret.quarter}.fvu`, fvuBytes, fvuSha256: run.output_sha256, errors: [], log: '', fvuVersion: run.fvu_version, jarSha256: run.fvu_jar_sha256 },
+    const fvuFileName = `${data.company.tan}_${ret.financial_year}_Q${ret.quarter}.fvu`;
+    const pkg = buildFilingZip(
+      { status: 'validated', message: '', exitCode: run.exit_code, fvuFileName, fvuBytes, fvuSha256: run.output_sha256, errors: [], log: '', fvuVersion: run.fvu_version, jarSha256: run.fvu_jar_sha256 },
       `${data.company.tan}_${FORM}_${ret.financial_year}_Q${ret.quarter}`,
     );
+    const dir = path.join(config.dataDir, 'packages');
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     const ins = await pool.query(
       `INSERT INTO filing_packages (return_id, fvu_run_id, zip_name, zip_path, zip_sha256, fvu_sha256, size_bytes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-      [ret.id, run.id, pkg.zipName, pkg.zipPath, pkg.zipSha256, run.output_sha256, pkg.sizeBytes],
+       VALUES ($1,$2,$3,'pending',$4,$5,$6) RETURNING id`,
+      [ret.id, run.id, pkg.zipName, pkg.zipSha256, run.output_sha256, pkg.sizeBytes],
     );
+    const zipPath = path.join(dir, `${ins.rows[0].id}.zip.enc`);
+    fs.writeFileSync(zipPath, encryptBytes(pkg.bytes), { mode: 0o600 });
+    await pool.query('UPDATE filing_packages SET zip_path = $2 WHERE id = $1', [ins.rows[0].id, zipPath]);
     await L.setReturnStatus(ret.id, 'zip_generated');
     await audit({ userId: req.user!.id, companyId, action: 'zip_generated', entity: 'package', entityId: ins.rows[0].id });
     ok(res, { id: ins.rows[0].id, zipName: pkg.zipName, zipSha256: pkg.zipSha256, sizeBytes: pkg.sizeBytes, fvuSha256: run.output_sha256, fvuValidatedAt: run.finished_at, entries: pkg.entries }, 201);
@@ -411,7 +378,7 @@ apiRouter.get('/companies/:companyId/packages/:packageId/download', requireCompa
       [P(req).packageId, P(req).companyId]);
     const p = rows[0];
     if (!p) throw new DomainError('Package not found', 404);
-    const bytes = readFileSync(p.zip_path);
+    const bytes = decryptBytes(fs.readFileSync(p.zip_path, 'utf8'));
     if (sha256Hex(bytes) !== p.zip_sha256) throw new DomainError('Package checksum mismatch: regenerate the ZIP', 500);
     await audit({ userId: req.user!.id, companyId: P(req).companyId, action: 'package_downloaded', entity: 'package', entityId: p.id });
     res.setHeader('Content-Type', 'application/zip');
@@ -433,3 +400,221 @@ apiRouter.post('/companies/:companyId/returns/:returnId/filing', requireCompany(
   } catch (e) { next(e); }
 });
 
+
+// ------------------------------------------------------------- deductee import (Excel)
+
+apiRouter.post('/companies/:companyId/deductees/import-xlsx', requireCompany('write'),
+  express.raw({ type: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/octet-stream'], limit: config.maxUploadBytes }),
+  async (req, res, next) => {
+    try {
+      const body = req.body as Buffer;
+      if (!Buffer.isBuffer(body) || body.length < 4 || body.subarray(0, 2).toString() !== 'PK') {
+        throw new DomainError('Send an .xlsx file as the request body');
+      }
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(body as unknown as ArrayBuffer);
+      const ws = wb.worksheets[0];
+      if (!ws) throw new DomainError('The workbook has no sheets');
+      const cellText = (v: unknown) => (v && typeof v === 'object' && 'text' in (v as object) ? String((v as { text: unknown }).text) : String(v ?? ''));
+      const header = (ws.getRow(1).values as unknown[]).slice(1).map((v) => cellText(v).trim().toLowerCase());
+      if (DEDUCTEE_HEADERS.some((h) => !header.includes(h))) throw new DomainError(`Header row must contain: ${DEDUCTEE_HEADERS.join(', ')}`);
+      if (ws.rowCount > 5001) throw new DomainError('Import at most 5000 rows at a time');
+      const idx = Object.fromEntries(DEDUCTEE_HEADERS.map((h) => [h, header.indexOf(h)]));
+      const created: string[] = [];
+      const errors: { row: number; error: string }[] = [];
+      for (let r = 2; r <= ws.rowCount; r++) {
+        const cells = (ws.getRow(r).values as unknown[]).slice(1);
+        if (cells.every((c) => cellText(c).trim() === '')) continue;
+        try {
+          const id = await L.createDeductee(P(req).companyId, {
+            name: cellText(cells[idx.name]), pan: cellText(cells[idx.pan]).trim() || null,
+            deducteeType: cellText(cells[idx.deductee_type]).trim().toLowerCase(),
+            deducteeCategory: cellText(cells[idx.deductee_category]).trim() || undefined,
+          });
+          created.push(id);
+        } catch (e) {
+          errors.push({ row: r, error: (e as Error).message });
+        }
+      }
+      await audit({ userId: req.user!.id, companyId: P(req).companyId, action: 'deductees_imported', entity: 'deductee', details: { source: 'xlsx', created: created.length, rejected: errors.length } });
+      ok(res, { created: created.length, rejected: errors.length, errors });
+    } catch (e) { next(e); }
+  });
+
+// ------------------------------------------------------------- challan reconciliation (uploaded list, not the CSI file)
+
+apiRouter.post('/companies/:companyId/challans/reconcile', requireCompany('read'), express.text({ type: ['text/csv', 'text/plain'], limit: config.maxUploadBytes }), async (req, res, next) => {
+  try {
+    if (typeof req.body !== 'string' || !req.body.trim()) throw new DomainError('Send the challan list as CSV (text/csv)');
+    const rows = parseCsv(req.body.replace(/^﻿/, ''));
+    const want = ['bsr_code', 'serial_no', 'deposit_date', 'amount'];
+    const header = rows[0].map((h) => h.trim().toLowerCase());
+    if (want.some((h) => !header.includes(h))) throw new DomainError(`Header must contain: ${want.join(', ')}`);
+    const idx = Object.fromEntries(want.map((h) => [h, header.indexOf(h)]));
+    const ledger = await L.listChallans(P(req).companyId);
+    const key = (bsr: string, serial: string, date: string) => `${bsr}|${serial.replace(/^0+/, '')}|${date}`;
+    const ledgerMap = new Map(ledger.map((c) => [key(c.bsrCode, c.serialNo, c.depositDate), c]));
+    const seen = new Set<string>();
+    const matched: unknown[] = [];
+    const mismatched: unknown[] = [];
+    const missingInLedger: unknown[] = [];
+    for (const row of rows.slice(1)) {
+      const bsr = (row[idx.bsr_code] ?? '').trim();
+      const serial = (row[idx.serial_no] ?? '').trim();
+      const date = (row[idx.deposit_date] ?? '').trim();
+      const amt = parseRupees((row[idx.amount] ?? '').trim());
+      const k = key(bsr, serial, date);
+      const c = ledgerMap.get(k);
+      seen.add(k);
+      if (!c) { missingInLedger.push({ bsr, serial, date }); continue; }
+      if (!amt.ok || amt.paise !== c.totalPaise) mismatched.push({ bsr, serial, date, fileAmount: row[idx.amount], ledgerAmount: c.totalPaise / 100 });
+      else matched.push({ bsr, serial, date, amount: c.totalPaise / 100 });
+    }
+    const missingInFile = ledger.filter((c) => !seen.has(key(c.bsrCode, c.serialNo, c.depositDate)))
+      .map((c) => ({ bsr: c.bsrCode, serial: c.serialNo, date: c.depositDate, amount: c.totalPaise / 100 }));
+    ok(res, { summary: { matched: matched.length, amountMismatch: mismatched.length, missingInLedger: missingInLedger.length, missingInFile: missingInFile.length }, matched, mismatched, missingInLedger, missingInFile });
+  } catch (e) { next(e); }
+});
+
+// ------------------------------------------------------------- TDS deducted by customers (receivables)
+
+apiRouter.get('/companies/:companyId/receivables', requireCompany('read'), async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM tds_receivables WHERE company_id=$1 AND ($2::text IS NULL OR financial_year=$2) AND ($3::int IS NULL OR quarter=$3) ORDER BY receipt_date NULLS LAST, customer_name`,
+      [P(req).companyId, typeof req.query.fy === 'string' ? req.query.fy : null, qInt(req.query.quarter) ?? null]);
+    ok(res, rows.map((x) => ({ id: x.id, customerName: x.customer_name, customerTan: x.customer_tan, financialYear: x.financial_year, quarter: x.quarter, section: x.section, receiptDate: x.receipt_date, grossPaise: x.gross_amount_paise, tdsPaise: x.tds_amount_paise, certificateNo: x.certificate_no })));
+  } catch (e) { next(e); }
+});
+
+apiRouter.post('/companies/:companyId/receivables', requireCompany('write'), async (req, res, next) => {
+  try {
+    const b = req.body ?? {};
+    const name = String(b.customerName ?? '').trim();
+    if (!name) throw new DomainError('Customer name is mandatory');
+    const tan = b.customerTan ? validateTan(b.customerTan) : null;
+    if (tan && !tan.ok) throw new DomainError(tan.error);
+    const gross = parseRupees(b.grossAmount);
+    const tds = parseRupees(b.tdsAmount);
+    if (!gross.ok) throw new DomainError(`Gross amount: ${gross.error}`);
+    if (!tds.ok) throw new DomainError(`TDS amount: ${tds.error}`);
+    if (tds.paise > gross.paise) throw new DomainError('TDS cannot exceed the gross amount');
+    const fy = unwrapV(validateFinancialYear(b.financialYear));
+    const quarter = Number(b.quarter);
+    if (![1, 2, 3, 4].includes(quarter)) throw new DomainError('Quarter must be 1 to 4');
+    let receiptDate: string | null = null;
+    if (b.receiptDate) {
+      receiptDate = unwrapV(parseIsoDate(b.receiptDate));
+      if (financialYearForDate(receiptDate) !== fy || quarterForDate(receiptDate) !== quarter) {
+        throw new DomainError('Receipt date does not fall in the stated financial year and quarter');
+      }
+    }
+    const ins = await pool.query(
+      `INSERT INTO tds_receivables (company_id, customer_name, customer_tan, financial_year, quarter, section, receipt_date, gross_amount_paise, tds_amount_paise, certificate_no, remarks)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [P(req).companyId, name, tan?.ok ? tan.value : null, fy, quarter, b.section ? String(b.section).trim() : null, receiptDate,
+        gross.paise, tds.paise, b.certificateNo ? String(b.certificateNo).trim() : null, b.remarks ? String(b.remarks).trim() : null]);
+    await audit({ userId: req.user!.id, companyId: P(req).companyId, action: 'receivable_created', entity: 'receivable', entityId: ins.rows[0].id });
+    ok(res, { id: ins.rows[0].id }, 201);
+  } catch (e) { next(e); }
+});
+
+apiRouter.delete('/companies/:companyId/receivables/:id', requireCompany('write'), async (req, res, next) => {
+  try {
+    const r = await pool.query('DELETE FROM tds_receivables WHERE id=$1 AND company_id=$2', [P(req).id, P(req).companyId]);
+    if (!r.rowCount) throw new DomainError('Entry not found', 404);
+    await audit({ userId: req.user!.id, companyId: P(req).companyId, action: 'receivable_deleted', entity: 'receivable', entityId: P(req).id });
+    ok(res, { ok: true });
+  } catch (e) { next(e); }
+});
+
+// ------------------------------------------------------------- compliance: deadlines, NIL classification, interest and fees
+
+apiRouter.get('/companies/:companyId/compliance', requireCompany('read'), async (req, res, next) => {
+  try {
+    const companyId = P(req).companyId;
+    const company = await L.getCompany(companyId);
+    const fy = qFy(req.query.fy, company.financialYear);
+    const asOf = typeof req.query.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.asOf) ? req.query.asOf : todayIst();
+    const quarters = [];
+    for (const q of [1, 2, 3, 4]) {
+      const { rows } = await pool.query(
+        `SELECT COUNT(*)::int AS n, COALESCE(SUM(tds_paise),0)::bigint AS tds, COALESCE(SUM(total_tax_paise),0)::bigint AS tot, COALESCE(SUM(deposited_paise),0)::bigint AS dep
+           FROM tds_transactions WHERE company_id=$1 AND financial_year=$2 AND quarter=$3`, [companyId, fy, q]);
+      const x = rows[0];
+      const due = statementDueDate(fy, q);
+      const cls = classifyQuarter({ transactionCount: x.n, tdsPaise: Number(x.tds), totalTaxPaise: Number(x.tot), depositedPaise: Number(x.dep) });
+      quarters.push({ quarter: q, dueDate: due, daysToDue: daysBetweenIso(asOf, due), overdue: asOf > due, transactions: x.n, tdsPaise: Number(x.tds), outstandingPaise: Number(x.tot) - Number(x.dep), ...cls });
+    }
+    const interest = await buildTable('interest-late-fee', { companyId, fy, quarter: null, asOf });
+    ok(res, { financialYear: fy, asOf, quarters, estimatedInterestAndFees: { columns: interest.columns, rows: interest.rows, notes: interest.notes } });
+  } catch (e) { next(e); }
+});
+
+// ------------------------------------------------------------- reports and exports
+
+apiRouter.get('/companies/:companyId/reports/:type', requireCompany('read'), async (req, res, next) => {
+  try {
+    const companyId = P(req).companyId;
+    const type = P(req).type as ReportType;
+    if (!(REPORT_TYPES as readonly string[]).includes(type)) throw new DomainError('Unknown report', 404);
+    const format = String(req.query.format ?? 'csv');
+    const company = await L.getCompany(companyId);
+    const fy = qFy(req.query.fy, company.financialYear);
+    const quarter = qInt(req.query.quarter) ?? null;
+    const asOf = typeof req.query.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.asOf) ? req.query.asOf : todayIst();
+
+    if (type === 'project-backup') {
+      if (!['super_admin', 'company_admin'].includes(res.locals.role)) return void res.status(403).json({ error: 'Only company admins can export a full backup' });
+      const t = await buildTable(type, { companyId, fy, quarter, asOf });
+      await audit({ userId: req.user!.id, companyId, action: 'backup_exported', entity: 'company', entityId: companyId });
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="barg-backup-${fy}.json"`);
+      return void res.send(t.rows[0][0]);
+    }
+    if (type === 'fvu-output') {
+      const ret = await L.getReturn(companyId, String(req.query.returnId ?? ''));
+      if (!ret) throw new DomainError('Return not found', 404);
+      const bin = await buildBinaryReport('fvu-output', companyId, ret.id);
+      if (!bin) throw new DomainError('No successful official FVU output exists for this return', 409);
+      await audit({ userId: req.user!.id, companyId, action: 'fvu_output_downloaded', entity: 'return', entityId: ret.id });
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Disposition', `attachment; filename="${bin.name}"`);
+      return void res.send(bin.bytes);
+    }
+
+    const table = await buildTable(type, { companyId, fy, quarter, asOf });
+    const base = `${type}-${fy}${quarter ? `-Q${quarter}` : ''}`;
+    await audit({ userId: req.user!.id, companyId, action: 'report_exported', entity: 'report', entityId: type, details: { format } });
+    switch (format) {
+      case 'csv':
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${base}.csv"`);
+        return void res.send(toCsv(table));
+      case 'json':
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Content-Disposition', `attachment; filename="${base}.json"`);
+        return void res.send(toJson(table));
+      case 'xlsx':
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${base}.xlsx"`);
+        return void res.send(await toXlsx(table));
+      case 'pdf':
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${base}.pdf"`);
+        return void res.send(await toPdf(table));
+      default:
+        throw new DomainError('format must be csv, json, xlsx or pdf');
+    }
+  } catch (e) { next(e); }
+});
+
+function todayIst(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
+
+function daysBetweenIso(from: string, to: string): number {
+  const a = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10));
+  const b = Date.UTC(+to.slice(0, 4), +to.slice(5, 7) - 1, +to.slice(8, 10));
+  return Math.round((b - a) / 86_400_000);
+}

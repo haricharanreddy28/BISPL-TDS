@@ -1,0 +1,1490 @@
+{
+ "FH": [
+  {
+   "sr": 1,
+   "name": "Line Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running Sequence Number for each line in the file."
+  },
+  {
+   "sr": 2,
+   "name": "Record Type",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Value should be \"FH\" signifying 'File Header' record"
+  },
+  {
+   "sr": 3,
+   "name": "File Type",
+   "type": "CHAR",
+   "size": "4",
+   "mo": "M",
+   "remark": "Value should be  \"NS1\" ."
+  },
+  {
+   "sr": 4,
+   "name": "Upload Type",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Value should be R"
+  },
+  {
+   "sr": 5,
+   "name": "File Creation Date",
+   "type": "DATE",
+   "size": "8",
+   "mo": "M",
+   "remark": "Mention the date of creation of the file in ddmmyyyy format."
+  },
+  {
+   "sr": 6,
+   "name": "File Sequence No.",
+   "type": "INTEGER",
+   "size": "",
+   "mo": "M",
+   "remark": "Indicates the running sequence number for the file. (Should be unique across all the files)"
+  },
+  {
+   "sr": 7,
+   "name": "Uploader Type",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Value should be D"
+  },
+  {
+   "sr": 8,
+   "name": "TAN of Deductor",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "TAN of Deductor"
+  },
+  {
+   "sr": 9,
+   "name": "Total No. of Batches",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Indicates the number of batches that the file contains."
+  },
+  {
+   "sr": 10,
+   "name": "Name of Return Preparation Utility",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Name of the software used for preparing the Quarterly e-TDS/TCS statement should be mentioned."
+  },
+  {
+   "sr": 11,
+   "name": "Record Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 12,
+   "name": "FVU Version (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 13,
+   "name": "File Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 14,
+   "name": "Sam Version (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 15,
+   "name": "SAM Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 16,
+   "name": "SCM Version (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 17,
+   "name": "SCM Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 18,
+   "name": "Consolidated file hash",
+   "type": "NA",
+   "size": "0",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  }
+ ],
+ "BH": [
+  {
+   "sr": 1,
+   "name": "Line Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running Sequence Number for each line in the file"
+  },
+  {
+   "sr": 2,
+   "name": "Record Type",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Value should be \"BH\" (Batch Header) for the batch header record"
+  },
+  {
+   "sr": 3,
+   "name": "Batch Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Value must start with 1."
+  },
+  {
+   "sr": 4,
+   "name": "Count of Challan/transfer voucher Records",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Count of total number of challans/transfer vouchers contained within the batch."
+  },
+  {
+   "sr": 5,
+   "name": "Form Number",
+   "type": "CHAR",
+   "size": "4",
+   "mo": "M",
+   "remark": "Value must be 26Q."
+  },
+  {
+   "sr": 6,
+   "name": "Transaction Type  (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 7,
+   "name": "Batch Updation Indicator  (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 8,
+   "name": "Original Token Number (Token Number of Regular statement) - (Not applicable) of the statement",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 9,
+   "name": "Token no. of previous regular statement (Form no. 26Q).",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "O",
+   "remark": "If value present in field no. 52 is \"Y\", mandatory to mention 15 digit Token number of immediate previous regular statement for Form 26Q, else no value to be provided."
+  },
+  {
+   "sr": 10,
+   "name": "Token Number of the statement submitted - (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 11,
+   "name": "Token Number date - (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 12,
+   "name": "Last TAN of Deductor /  Collector ( Used for Verification)  (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 13,
+   "name": "TAN of Deductor",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "Mention the 10 Character  TAN of the deductor.  Should be all CAPITALS."
+  },
+  {
+   "sr": 14,
+   "name": "Receipt number (eight digit) provided by TIN",
+   "type": "CHAR",
+   "size": "8",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 15,
+   "name": "PAN of Deductor",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "Mandatory to mention the PAN  of the Deductor. If deductor is not required to have a PAN mention PANNOTREQD"
+  },
+  {
+   "sr": 16,
+   "name": "Assessment Yr",
+   "type": "INTEGER",
+   "size": "6",
+   "mo": "M",
+   "remark": "Assessment year e.g. value should be 200809 for Assessment Year 2008-09. Value should be greater than or equal to 200809."
+  },
+  {
+   "sr": 17,
+   "name": "Financial Yr",
+   "type": "INTEGER",
+   "size": "6",
+   "mo": "M",
+   "remark": "Financial year e.g. value should be 200708 for Financial Yr 2007-08. 'Assessment year' - 'Financial Year' must be = 1. The financial Year cannot be a future financial year. Value should be greater than or equal to 200708"
+  },
+  {
+   "sr": 18,
+   "name": "Period",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Valid values Q1, Q2, Q3, Q4 of the financial Year."
+  },
+  {
+   "sr": 19,
+   "name": "Name of  Deductor",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Mention the Name of the Employer / Deductor I.e. Employer / Deductor who deducts tax. Only blank values or only special characters or only dots, spaces etc. (i.e. `~!@#$%^&*( )_+,./?;:’”[{]}\\|) are not allowed under this field."
+  },
+  {
+   "sr": 20,
+   "name": "Deductor's Branch/ Division",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Branch/Division of Deductor. Only blank values or only special characters or only dots, spaces etc. (i.e. `~!@#$%^&*( )_+,./?;:’”[{]}\\|) are not allowed under this field. Please enter the name of the location (i.e. city/area name where the office is located), otherwise value \"NA\" is to be mentioned."
+  },
+  {
+   "sr": 21,
+   "name": "Deductor's  Address1",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "M",
+   "remark": "Mention the address line 1 of the Employer. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 22,
+   "name": "Deductor's  Address2",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 2 of the Employer. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 23,
+   "name": "Deductor's  Address3",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 3 of the Employer. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 24,
+   "name": "Deductor's  Address4",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 4 of the Employer. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 25,
+   "name": "Deductor's  Address5",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 5 of the Employer. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 26,
+   "name": "Deductor's Address - State",
+   "type": "INTEGER",
+   "size": "2",
+   "mo": "M",
+   "remark": "Numeric code for state. For list of State codes, refer to the Annexure 1 below."
+  },
+  {
+   "sr": 27,
+   "name": "Deductor's Address - Pincode",
+   "type": "INTEGER",
+   "size": "6",
+   "mo": "M",
+   "remark": "PIN Code of  Deductor ."
+  },
+  {
+   "sr": 28,
+   "name": "Deductor's Email ID",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Valid E-mail  should be provided. 1. Email format must be checked -atleast @ and '.' should be mentioned.  2. Both @ and '.' should be preceded and succeeded by atleast one character. 3. At least one '.' should come after '@'. 4. All printable characters allowed except '^' and space. 5. This field is mandatory if no value is provided under field no. 42 i.e. \"Responsible Person's Email ID -1\" of Batch Header.  E-mail id of deductor/collector or person responsible for deducting/collecting tax should be provided."
+  },
+  {
+   "sr": 29,
+   "name": "Deductor 's STD code",
+   "type": "INTEGER",
+   "size": "5",
+   "mo": "O",
+   "remark": "Mention STD code if value present in field no.30 (Employer / Deductor's Tel-Phone No.)."
+  },
+  {
+   "sr": 30,
+   "name": "Deductor 's Tel-Phone No",
+   "type": "INTEGER",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mention telephone number if value present in field no.29 (Employer / Deductor's STD code). Either mobile no. should be provided or Telephone no. and STD code of deductor or responsible person should be provided."
+  },
+  {
+   "sr": 31,
+   "name": "Change of Address of  Deductor since last Return",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "\"Y\" if address of deductor has changed after filing last return, \"N\" otherwise."
+  },
+  {
+   "sr": 32,
+   "name": "Deductor   Type",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Deductor category code to be mentioned as per Annexure 4"
+  },
+  {
+   "sr": 33,
+   "name": "Name of Person responsible for Deduction",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Mention the Name of Person responsible for paying salary on behalf of the deductor. Only blank values or only special characters or only dots, spaces etc. (i.e. `~!@#$%^&*( )_+,./?;:’”[{]}\\|) are not allowed under this field."
+  },
+  {
+   "sr": 34,
+   "name": "Designation of the Person responsible for Deduction",
+   "type": "CHAR",
+   "size": "20",
+   "mo": "M",
+   "remark": "Mention the designation of Person responsible for paying salary on behalf of the deductor. Only blank values or only special characters or only dots, spaces etc. (i.e. `~!@#$%^&*( )_+,./?;:’”[{]}\\|) are not allowed under this field."
+  },
+  {
+   "sr": 35,
+   "name": "Responsible Person's  Address1",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "M",
+   "remark": "Mention the address line 1 of the responsible Person. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 36,
+   "name": "Responsible Person's  Address2",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 2 of the responsible Person. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 37,
+   "name": "Responsible Person's  Address3",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 3 of the responsible Person. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 38,
+   "name": "Responsible Person's  Address4",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 4 of the responsible Person. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 39,
+   "name": "Responsible Person's  Address5",
+   "type": "CHAR",
+   "size": "25",
+   "mo": "O",
+   "remark": "Mention the address line 5 of the responsible Person. Only special characters are not allowed under this field."
+  },
+  {
+   "sr": 40,
+   "name": "Responsible Person's State",
+   "type": "INTEGER",
+   "size": "2",
+   "mo": "M",
+   "remark": "Numeric code for state. For list of State codes, refer to the Annexure below."
+  },
+  {
+   "sr": 41,
+   "name": "Responsible Person's PIN",
+   "type": "INTEGER",
+   "size": "6",
+   "mo": "M",
+   "remark": "PIN Code of Responsible Person ."
+  },
+  {
+   "sr": 42,
+   "name": "Responsible Person's Email ID -1",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Valid E-mail  should be provided. 1. Email format must be checked -atleast @ and '.' should be mentioned.  2. Both @ and '.' should be preceded and succeeded by atleast one character. 3. At least one '.' should come after '@'. 4. All printable characters allowed except '^' and space. 5. This field is mandatory if no value is provided under field no. 28 i.e. \"Deductor's Email ID\" of Batch Header.  E-mail id of deductor/collector or person responsible for deducting/collecting tax should be provided."
+  },
+  {
+   "sr": 43,
+   "name": "Mobile number",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "Mention 10 digit mobile no.  Mandatory for Deductor category other than Central Govt. and State Govt.  For deductor category Central Govt. and State Govt. either mobile no. should be provided or Telephone no. and STD code of deductor or responsible person should be provided."
+  },
+  {
+   "sr": 44,
+   "name": "Responsible Person's STD CODE",
+   "type": "INTEGER",
+   "size": "5",
+   "mo": "O",
+   "remark": "Mention STD code if value present in field no.45 (Responsible Person's Tel-Phone No.)."
+  },
+  {
+   "sr": 45,
+   "name": "Responsible Person's Tel-Phone No:",
+   "type": "INTEGER",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mention telephone number if value present in field no.44 (Responsible Person's STD code). Either mobile no. should be provided or Telephone no. and STD code of deductor or responsible person should be provided."
+  },
+  {
+   "sr": 46,
+   "name": "Change of Address of Responsible person since last Return",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "\"Y\" if address has changed after filing last return, \"N\" otherwise."
+  },
+  {
+   "sr": 47,
+   "name": "Batch Total of - Total of Deposit Amount as per Challan",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the Total of Deposit Amount as per Challan.The value here should be same as sum of values in field 'Total of Deposit Amount as per Challan'  in the 'Challan Detail' record ( please refer to the Challan Detail' record section below ).  Paisa Field (Decimal Value) of the Amount must be 00."
+  },
+  {
+   "sr": 48,
+   "name": "Unmatched challan count",
+   "type": "CHAR",
+   "size": "9",
+   "mo": "O",
+   "remark": "No value to be specified."
+  },
+  {
+   "sr": 49,
+   "name": "Count of Salary Details  Records (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 50,
+   "name": "Batch Total of - Gross Total Income as per Salary Detail (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 51,
+   "name": "AO Approval",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Value should be \"N\""
+  },
+  {
+   "sr": 52,
+   "name": "Whether regular statement for Form 26Q filed for earlier period",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "\"Y\" if regular statement for Form 26Q has been filed for earlier period, else value \"N\" should be provided."
+  },
+  {
+   "sr": 53,
+   "name": "Last Deductor Type",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 54,
+   "name": "State Name",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "O",
+   "remark": "Numeric code for state should be mentioned as per Annexure 5. Mandatory if deductor type is State Govt. (code S), Statutory body - State Govt. (code E), Autonomous body - State Govt. code H) and Local Authority - State Govt. (code N). For other deductor category no value should be provided."
+  },
+  {
+   "sr": 55,
+   "name": "PAO Code",
+   "type": "CHAR",
+   "size": "20",
+   "mo": "O",
+   "remark": "Mandatory for central govt (A). Optional for deductor type State Govt. (S), Statutory body - Central Govt. (D), Statutory body - State Govt. (E), Autonomous body - Central Govt. (G), Autonomous body - State Govt. (H), Local Authority - Central Govt. (L) & Local Authority - State Govt. (N). For other deductor type no value should be provided."
+  },
+  {
+   "sr": 56,
+   "name": "DDO Code",
+   "type": "CHAR",
+   "size": "20",
+   "mo": "O",
+   "remark": "Mandatory for deductor type Central Government (A). Optional for deductor type State Government (S), Statutory body - Central Govt. (D), Statutory body - State Govt. (E), Autonomous body - Central Govt. (G), Autonomous body - State Govt. (H), Local Authority -Central Govt. (L) & Local Authority - State Govt. (N). For other deductor type no value should be provided."
+  },
+  {
+   "sr": 57,
+   "name": "Ministry Name",
+   "type": "CHAR",
+   "size": "3",
+   "mo": "O",
+   "remark": "Numeric code for Ministry name should be provided. For list of Ministry name codes, refer to the Annexure 3 below. Mandatory for deductor type Central Govt (A), Statutory body - Central Govt. (D) & Autonomous body - Central Govt. (G). Optional for deductor type Statutory body - State Govt. (E), Autonomous body - State Govt. (H), Local Authority - Central Govt. (L) & Local Authority -State Govt. (N). For other deductor type no value should be provided."
+  },
+  {
+   "sr": 58,
+   "name": "Ministry Name Other",
+   "type": "CHAR",
+   "size": "150",
+   "mo": "O",
+   "remark": "If numeric code '99' (i.e. Other) is provided in Ministry Name field then value in Ministry Name \"Other\" field should be provided"
+  },
+  {
+   "sr": 59,
+   "name": "PAN of Responsible Person",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "Quote ten digit valid PAN of the person responsible (as quoted in field no. 33 above) for deducting tax."
+  },
+  {
+   "sr": 60,
+   "name": "PAO Registration No",
+   "type": "INTEGER",
+   "size": "7",
+   "mo": "O",
+   "remark": "Optional for deductor type Central Govt. (A), State Govt. (S), Statutory Body - Central Govt. (D), Statutory Body - State Govt. (E), Autonomous body - Central Govt. (G), Autonomous body - State Govt. (H), Local Authority - Central Govt. (L) & Local Authority - State  Govt. (N). For other deductor type no value should be provided."
+  },
+  {
+   "sr": 61,
+   "name": "DDO Registration No",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "O",
+   "remark": "Optional for deductor type Central Govt. (A), State Govt. (S), Statutory Body - Central Govt. (D), Statutory Body - State Govt. (E), Autonomous body - Central Govt. (G), Autonomous body - State Govt. (H), Local Authority - Central Govt. (L) & Local Authority - State  Govt. (N). For other deductor type no value should be provided."
+  },
+  {
+   "sr": 62,
+   "name": "Employer  / Deductor's STD code (Alternate)",
+   "type": "INTEGER",
+   "size": "5",
+   "mo": "O",
+   "remark": "Mention STD code if value present in field no.63 (Employer / Deductor's Tel-Phone No. - Alternate). Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 63,
+   "name": "Employer  / Deductor 's Tel-Phone No. (Alternate)",
+   "type": "INTEGER",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mention telephone number if value present in field no.62 (Employer / Deductor's STD code - Alternate). Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 64,
+   "name": "Employer  / Deductor Email ID (Alternate)",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "O",
+   "remark": "Valid E-mail  should be provided. 1. Email format must be checked -atleast @ and '.' should be mentioned.  2. Both @ and '.' should be preceded and succeeded by atleast one character. 3. At least one '.' should come after '@'. 4. All printable characters allowed except '^' and space. Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 65,
+   "name": "Responsible Person's STD Code (Alternate)",
+   "type": "INTEGER",
+   "size": "5",
+   "mo": "O",
+   "remark": "Mention STD code if value present in field no.66 (Responsible Person's Tel-Phone No. -  Alternate). Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 66,
+   "name": "Responsible Person's Tel-Phone No. (Alternate)",
+   "type": "INTEGER",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mention telephone number if value present in field no.65 (Responsible Person's STD code - Alternate). Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 67,
+   "name": "Responsible Person's Email ID (Alternate)",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "O",
+   "remark": "Valid E-mail  should be provided. 1. Email format must be checked -atleast @ and '.' should be mentioned.  2. Both @ and '.' should be preceded and succeeded by atleast one character. 3. At least one '.' should come after '@'. 4. All printable characters allowed except '^' and space. Value to be mentioned only for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 68,
+   "name": "Account Office Identification Number (AIN) of PAO/ TO/ CDDO",
+   "type": "CHAR",
+   "size": "7",
+   "mo": "O",
+   "remark": "Mandatory to mention value for statements pertaining to FY 2013-14 onwards. Applicable only in case the deductor category is \"Central Govt.\" or \"State Govt.\" and mode of deposit of TDS/TCS is through 'Book Entry' i.e., value in the field no. 37 of challan/ transfer voucher details is \"Y\". Mention AIN of the below: 1) Pay and Account Office (PAO) 2) Treasure Office (TO) 3) Cheque Drawing and Disbursing Officer (CDDO)"
+  },
+  {
+   "sr": 69,
+   "name": "Goods and Service Tax Number (GSTN)",
+   "type": "CHAR",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mention 15 digit valid Goods and Service Tax Number (GSTIN)."
+  },
+  {
+   "sr": 70,
+   "name": "Count of Section 194P Detail Records (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 71,
+   "name": "Batch Total of - Gross Total Income as per Section 194P Detail (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 72,
+   "name": "Record Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  }
+ ],
+ "CD": [
+  {
+   "sr": 1,
+   "name": "Line Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running sequence number for each line in the file"
+  },
+  {
+   "sr": 2,
+   "name": "Record Type",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Value \"CD\" (Challan Detail) for Challan Detail record"
+  },
+  {
+   "sr": 3,
+   "name": "Batch Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Value should be same as 'Batch Number' field in 'Batch Header' record."
+  },
+  {
+   "sr": 4,
+   "name": "Challan-Detail Record Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running serial number for 'Challan Detail' records in a batch."
+  },
+  {
+   "sr": 5,
+   "name": "Count of Deductee / Party Records",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Count of total number of 'Deductee Detail Records' within e-TDS statement"
+  },
+  {
+   "sr": 6,
+   "name": "NIL Challan Indicator",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Value should be \"N\". In cases where no tax has been deposited in bank, value should be \"Y\" (applicable in case of NIL return)"
+  },
+  {
+   "sr": 7,
+   "name": "Challan Updation Indicator (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 8,
+   "name": "Filler 3",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 9,
+   "name": "Filler 4",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 10,
+   "name": "Filler 5",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 11,
+   "name": "Last Bank Challan No ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 12,
+   "name": "Bank Challan No",
+   "type": "INTEGER",
+   "size": "5",
+   "mo": "O",
+   "remark": "Challan Number issued by Bank . Applicable to both Govt and Non Govt, Non-Nil statements.  No value is required to be provided in case of a NIL return (I.e. the cases in which the value in field 'NIL Challan Indicator' is \"Y\"). Also, no value is required to be provided when some value in \"Transfer Voucher No\" field is provided."
+  },
+  {
+   "sr": 13,
+   "name": "Last Transfer Voucher No ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 14,
+   "name": "DDO serial number of Form No. 24G",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "O",
+   "remark": "1) Applicable only in case of a Government deductor/collector where TDS/TCS has been deposited by Book entry. 2) Quote the five digit DDO serial number provided by Accounts Officer (AO) 2) No value should be present in this column in case of a NIL Statement  (value in field \"NIL Challan Indicator\" field is \"Y\")"
+  },
+  {
+   "sr": 15,
+   "name": "Last Bank-Branch Code/ Form 24G Receipt Number ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 16,
+   "name": "Bank-Branch Code/ Form 24G Receipt Number",
+   "type": "INTEGER",
+   "size": "7",
+   "mo": "M",
+   "remark": "In case TDS deposited by  1) Challan:BSR Code of the receiving branch 2) Transfer voucher: Quote seven digit receipt number provided by AO. Applicable for govt. deductor/ collector where TDS is deposited by book entry.  3) No value to be quoted in case of Nil Statement (value in field \"NIL Challan Indicator\" field is \"Y\")."
+  },
+  {
+   "sr": 17,
+   "name": "Last Date of 'Bank Challan No / Transfer Voucher No' ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 18,
+   "name": "Date of 'Bank Challan / Transfer Voucher'",
+   "type": "DATE",
+   "size": "8",
+   "mo": "M",
+   "remark": "Date of payment of tax to Govt. It can be any date on or after 1st April of immediate previous financial year for which the return is prepared. Value should be equal to last date of respective quarter if the value in field \"NIL Challan Indicator\" is \"Y\".  Date of 'Bank Challan / Transfer Voucher' should be within the respective quarter for which statement is being filed, in case of minor head code value selected under field no. 40 is '100'. Also this date has to be on or before date present under field 'Date on which Amount paid / Credited' field no 23 of DD record (which is mapped to this challan with minor head code value '100')"
+  },
+  {
+   "sr": 19,
+   "name": "Filler 6",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 20,
+   "name": "Filler 7",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 21,
+   "name": "Section",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "Mention section code as per Annexure 2. Applicable for the statements upto FY 2012-13. No value to be provided for the statements from FY 2013-14 onwards."
+  },
+  {
+   "sr": 22,
+   "name": "'Oltas  TDS / TCS -Income Tax '",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of \"Income Tax\" out of the 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value."
+  },
+  {
+   "sr": 23,
+   "name": "'Oltas TDS / TCS  -Surcharge '",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of \"Surcharge\" out of the 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value."
+  },
+  {
+   "sr": 24,
+   "name": "'Oltas TDS / TCS - Cess'",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of \"Education Cess\" out of the 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value."
+  },
+  {
+   "sr": 25,
+   "name": "Oltas TDS / TCS - Interest Amount",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of \"Interest\" out of the 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value."
+  },
+  {
+   "sr": 26,
+   "name": "Oltas TDS / TCS - Others (amount)",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of \"Other Amount\" out of the 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value."
+  },
+  {
+   "sr": 27,
+   "name": "Total of Deposit Amount as per Challan/Transfer Voucher Number  (  'Oltas TDS/ TCS -Income Tax ' +  'Oltas TDS / TCS  -Surcharge ' +  'Oltas TDS/ TCS - Cess'  +  Oltas TDS/ TCS - Interest Amount + Fee + Oltas TDS/ TCS - Others (amount)",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the amount of 'Total tax deposited' through Challan. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value. Value in this field should be equal to total of values in fields with field nos. 22, 23, 24, 25, 39 and 26 In case of challan, value in this field should be greater than or equal to: Total tax deposited amount (field no. 19 of deductee details) + Interest amount (field no. 34 of challan details) + Others amount (field no. 35 of challan details) + Fee amount (field no. 39 of challan details) In case of transfer voucher (tax deposited by book entry), value in this field should be greater than or equal to Total tax deposited amount (field no. 19 of deductee details)."
+  },
+  {
+   "sr": 28,
+   "name": "Last Total of Deposit Amount as per Challan ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 29,
+   "name": "Total Tax Deposit Amount as per deductee annexure  (Total Sum of column no. 421)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the sum of  'Deductee Deposit Amount' of the underlying Deductee Records"
+  },
+  {
+   "sr": 30,
+   "name": "'TDS / TCS -Income Tax '",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Total sum of field no. 14 (of the deductee details) for the respective Challan"
+  },
+  {
+   "sr": 31,
+   "name": "'TDS / TCS -Surcharge '",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Total sum of field no. 15 (of the deductee details) for the respective Challan."
+  },
+  {
+   "sr": 32,
+   "name": "'TDS / TCS - Cess'",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Total sum of field no. 16 (of the deductee details) for the respective Challan"
+  },
+  {
+   "sr": 33,
+   "name": "Sum of 'Total Income Tax Deducted at Source' (TDS   - Income Tax )",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Total sum of field no. 17 (of the deductee details) for the respective Challan"
+  },
+  {
+   "sr": 34,
+   "name": "TDS / TCS - Interest Amount",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Statement Interest amount as per the respective deductee Annexure. Only integer values are allowed for this field. The value of 1000 should be represented as 1000.00 in this field. Mention value as provided n field no. 25."
+  },
+  {
+   "sr": 35,
+   "name": "TDS / TCS - Others (amount)",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "M",
+   "remark": "Statement Other amount as per the respective deductee Annexure. Only integer values are allowed for this field. The value of 1000 should be represented as 1000.00 in this field. Mention value as provided n field no. 26."
+  },
+  {
+   "sr": 36,
+   "name": "Cheque / DD No. (if any)",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "O",
+   "remark": "Applicable for the statements upto FY 2012-13. No value to be provided for the statements from FY 2013-14 onwards."
+  },
+  {
+   "sr": 37,
+   "name": "By Book entry / Cash",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "O",
+   "remark": "Allowed values - Y/N. If Transfer Voucher Number is provided this is mandatory and only allowed value is 'Y'. If Bank Challan Number is provided , then mention value as \"N\". For a Nil statement no value to be provided. Value 'N' to be provided, if values under field no. 33 of DD details are '4BP', '4RP' or '4SP' (applicable from FY 2022-23 onwards) '4AP' (applicable from FY 2023-24 onwards)"
+  },
+  {
+   "sr": 38,
+   "name": "Remarks",
+   "type": "CHAR",
+   "size": "14",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 39,
+   "name": "Fee",
+   "type": "INTEGER",
+   "size": "15",
+   "mo": "O",
+   "remark": "Fee paid under section 234E for late filing of TDS statement.Mention the amount of \"Late filing Fee\" out of the total tax deposited deposited through Challan/ Transfer Voucher. No fractional portion is allowed in this field (value should be integer) , I.e. value \"1000.50\" will not be allowed, whereas value \"1000.00\" will be considered to be valid value. Value to be mentioned only for statements pertaining to FY 2012-13 onwards. If not applicable mention \"0.00\"."
+  },
+  {
+   "sr": 40,
+   "name": "Minor Head of Challan",
+   "type": "INTEGER",
+   "size": "3",
+   "mo": "O",
+   "remark": "Mention value as per Annexure 7. No value to be quoted for statements pertaining prior to FY 2013-14. Mandatory to mention value for statements pertaining to FY 2013-14 onwards, if the deposit of tax is through challan. No value to be quoted for nil challan/ transfer voucher.  For Minor head code 100 If DD details are having section code '4BP', '4RP' or '4SP' & '4AP'  then  Minimum 1 deductee should be there for challans having minor head code 100"
+  },
+  {
+   "sr": 41,
+   "name": "Record Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  }
+ ],
+ "DD": [
+  {
+   "sr": 1,
+   "name": "Line Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running Sequence Number for each line in the file"
+  },
+  {
+   "sr": 2,
+   "name": "Record Type",
+   "type": "CHAR",
+   "size": "2",
+   "mo": "M",
+   "remark": "Value \"DD\"(Deductee Detail) for Deductee-detail record"
+  },
+  {
+   "sr": 3,
+   "name": "Batch Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Value should be same as 'Batch Number' field in 'Batch Header' record"
+  },
+  {
+   "sr": 4,
+   "name": "Challan-Detail Record Number",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running serial number for 'Challan Detail' records in a batch."
+  },
+  {
+   "sr": 5,
+   "name": "Deductee / Party Detail Record No",
+   "type": "INTEGER",
+   "size": "9",
+   "mo": "M",
+   "remark": "Running serial no to indicate detail record no."
+  },
+  {
+   "sr": 6,
+   "name": "Mode",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Value should be O"
+  },
+  {
+   "sr": 7,
+   "name": "Employee Serial No(Not applicable)",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 8,
+   "name": "Deductee Code",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "01 for Companies / 02 for other than companies."
+  },
+  {
+   "sr": 9,
+   "name": "Last Employee / Party PAN ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 10,
+   "name": "Deductee's PAN",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "M",
+   "remark": "PAN of the deductee. If available should be Valid PAN Format. There may be deductees who have not been issued PAN however who have applied for a PAN and have given adequate declaration to the deductor indicating the same.  In such cases, deduction schedule in the statement will not reflect PAN and instead state PAN Ref. Number for the deductee.  The deductor will however have to mention ‘PANAPPLIED’ in place of PAN. If the deductee is not sure of the PAN format he will have to mention 'PANINVALID'.  However if the deductee has not given any declaration, deductor will have to mention ‘PANNOTAVBL’ in place of PAN.    For section codes '194BP', '194RP', '194SP' & '194BA-P', no default PAN values should be allowed under this field. That means default PAN values in case of non-availablity of valid PAN ('PANNOTAVBL', 'PANAPPLIED', 'PANINVALID') will not be allowed for these sections."
+  },
+  {
+   "sr": 11,
+   "name": "Last Deductee Ref. No. (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 12,
+   "name": "Deductee Ref. No.",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mandatory to mention deductee reference number, in case of invalid PAN (filed no. 10 of deductee details) i.e. \"PANAPPLIED\", \"PANINVALID\" and \"PANNOTAVBL\""
+  },
+  {
+   "sr": 13,
+   "name": "Name of deductee",
+   "type": "CHAR",
+   "size": "75",
+   "mo": "M",
+   "remark": "Mention the Name of the deductee."
+  },
+  {
+   "sr": 14,
+   "name": "TDS / TCS -Income Tax for the period",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Decimal with precision value 2 is allowed. If value in field 'Remarks 1  (Reason for non-deduction / lower deduction)' is 'B' and value in field 'Section' is 194, 194A, 194EE or 193 then value should be equal to 0.00.  If value in field Remarks 1 (Reason for non-deduction / lower deduction) is \"A\" or \"null\" then value should be greater than or equal to 0.00 In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then value under this field should be 0.00."
+  },
+  {
+   "sr": 15,
+   "name": "TDS / TCS -Surcharge  for the period",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Decimal with precision value 2 is allowed. If value in field 'Remarks 1  (Reason for non-deduction / lower deduction)' is 'B' and value in field 'Section' is 194, 194A, 194EE or 193 then value should be equal to 0.00.  If value in field Remarks 1  (Reason for non-deduction / lower deduction) is \"A\" or \"null\" then value should be greater than or equal to 0.00 In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then value under this field should be 0.00."
+  },
+  {
+   "sr": 16,
+   "name": "Health and Education Cess",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Decimal with precision value 2 is allowed. If value in field 'Remarks 1  (Reason for non-deduction / lower deduction)' is 'B' and value in field 'Section' is 194, 194A, 194EE or 193 then value should be equal to 0.00.  If value in field Remarks 1  (Reason for non-deduction / lower deduction) is \"A\" or \"null\" then value should be greater than or equal to 0.00 In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then value under this field should be 0.00."
+  },
+  {
+   "sr": 17,
+   "name": "Total Income Tax Deducted at Source TDS / TCS Income Tax",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Total of field no. 14 and 15, 16.  Value in this field should be equal to Total Tax Deposited in field no. 19 (pertaining to deductee details) (Not applicable in case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' ). In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then value under this field should be 0.00."
+  },
+  {
+   "sr": 18,
+   "name": "Last Total Income Tax Deducted at Source (Income Tax+ Field no. 15 + Field no. 16)  ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 19,
+   "name": "Total Tax Deposited",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the Total Tax Deposited for the Deductee. Value in this field should be equal to Total Tax deducted mentioned in field no. 17 (Not applicable in case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' ).  In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP', then value under this field should be greater than 0.00."
+  },
+  {
+   "sr": 20,
+   "name": "Last Total Tax Deposited  ( Used for Verification) (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 21,
+   "name": "Total Value of Purchase (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 22,
+   "name": "Amount of Payment  / Credit  ( Rs.)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "M",
+   "remark": "Mention the Amount paid to deductee. Value should always be greater than 0.00"
+  },
+  {
+   "sr": 23,
+   "name": "Date on which Amount paid / Credited",
+   "type": "DATE",
+   "size": "8",
+   "mo": "M",
+   "remark": "Date on which Amount paid/ Credited /Debited to deductee.                                 ·"
+  },
+  {
+   "sr": 24,
+   "name": "Date on which tax Deducted / Collected",
+   "type": "DATE",
+   "size": "8",
+   "mo": "O",
+   "remark": "Date of tax deduction. Mandatory  if 'Total Income Tax Deducted at Source' is greater than Zero (0.00) . No value needs to be specified if 'Total Income Tax Deducted at Source' is Zero (0.00) . Date to be mentioned in DDMMYYYY format. Also, this date should not be less than the relevant quarter. E.g. If the statement is being prepared for Q2 of FY 2013-14, then date of deduction should be greater than or equal to 01/07/2013."
+  },
+  {
+   "sr": 25,
+   "name": "Date of Deposit (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 26,
+   "name": "Rate at which Tax Deducted / Collected",
+   "type": "DECIMAL",
+   "size": "7",
+   "mo": "M",
+   "remark": "Rate at which Tax is deducted, with  decimal precision of 4 point. E.g. if the rate is 2 then the same should be mentioned as 2.0000. If value in field 'Total Income Tax Deducted at Source' is 0.00 then rate at which tax deducted should be 0.0000 In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then value under this field should be 0.0000."
+  },
+  {
+   "sr": 27,
+   "name": "Grossing up Indicator (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 28,
+   "name": "Book Entry / Cash Indicator",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "M",
+   "remark": "Mention whether it is paid by Book entry or otherwise ('Y' or 'N'). Mention \"Y\" for Book entry and \"N\" otherwise. Applicable for the statements upto FY 2012-13. No value to be provided for the statements from FY 2013-14  In case value present under field 33 is '4BP', '4RP', '4SP' or '4AP' , then no value to be provided under this field."
+  },
+  {
+   "sr": 29,
+   "name": "Date of furnishing Tax Deduction Certificate (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 30,
+   "name": "Remarks 1  (Reason for non-deduction / lower deduction/ higher deduction/threshold)",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "O",
+   "remark": "If applicable quote value (code) as per Annexure 6 else no value to be provided."
+  },
+  {
+   "sr": 31,
+   "name": "Remarks 2 (For future use)",
+   "type": "CHAR",
+   "size": "1",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 32,
+   "name": "Remarks 3 (For future use)",
+   "type": "CHAR",
+   "size": "14",
+   "mo": "O",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 33,
+   "name": "Section Code under which payment made",
+   "type": "CHAR",
+   "size": "3",
+   "mo": "O",
+   "remark": "Mention section code as per Annexure 2. Mandatory to mention value for statements pertaining to FY 2013-14 onwards."
+  },
+  {
+   "sr": 34,
+   "name": "Certificate number issued by the Assessing Officer u/s 197 for non-deduction/lower deduction.",
+   "type": "CHAR",
+   "size": "10",
+   "mo": "O",
+   "remark": "Mandatory to mention 10 digit alphanumeric value if, \"A\" is mentioned in field no. 30 (Remark field). Value to be mentioned for statements pertaining to FY 2013-14 onwards. Quoting of Certificate no. is applicable only if the section code in field no. 33 of deductee details is '193', '194', '94A', '94C', '94D', '94G', '94H', '4IA', '4IB', '94J'  and '94L'. In addition to this, it is also require to mention 10 digits alphanumeric value if, \"B\" is mentioned in field no. 30 (Remark field) and statement pertains to FY 2015-16, Q3 onwards (the said field is optional). (Please refer Annexure 6)."
+  },
+  {
+   "sr": 35,
+   "name": "Filler 1",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 36,
+   "name": "Filler 2",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 37,
+   "name": "Filler 3",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 38,
+   "name": "Filler 4",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 39,
+   "name": "Filler 5",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 40,
+   "name": "Filler 6",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 41,
+   "name": "Filler 7",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 42,
+   "name": "Filler 8",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 43,
+   "name": "Amount of cash withdrawal in excess of Rs. 1 crore as referred to in section 194N (in cases not covered by the first proviso or third proviso to section 194N)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"94N\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 46."
+  },
+  {
+   "sr": 44,
+   "name": "Amount of cash withdrawal which is in excess of Rs. 20 lakh but does not exceed Rs. 1 crore for cases covered by sub- clause (a) of clause (ii) of first proviso to section 194N (except co-operative societies)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"4NF\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 45, 47 & 48."
+  },
+  {
+   "sr": 45,
+   "name": "Amount of cash withdrawal in excess of Rs. 1 crore for cases covered by sub clause (b) of clause (ii) of first proviso to section 194N (except co-operative societies)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"4NF\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 44, 47 & 48."
+  },
+  {
+   "sr": 46,
+   "name": "Amount of cash withdrawal in excess of Rs. 3 crore in case of co-operative societies as covered by third proviso to section 194N (in cases not covered by the first proviso to section 194N)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"4NC\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 43. Applicable from FY 2023-24 onwards."
+  },
+  {
+   "sr": 47,
+   "name": "Amount of cash withdrawal which is in excess of Rs. 20 lakh but does not exceed Rs. 3 crore for cases covered by sub-clause (a) of clause (ii) of first proviso read with third proviso to section 194N (in case of co-operative societies)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"9FT\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 44, 45 & 48. Applicable from FY 2023-24 onwards."
+  },
+  {
+   "sr": 48,
+   "name": "Amount of cash withdrawal which is in excess of Rs. 3 crore for cases covered by sub-clause (b) of clause (ii) of first proviso read with third proviso to section 194N (in case of co-operative societies)",
+   "type": "DECIMAL",
+   "size": "15",
+   "mo": "O",
+   "remark": "Mandatory to mention value under this field only when value under field no. 33 of DD records is \"9FT\", else no value should be specified.  Value greater than 0.00 allowed under this field only when 0.00 value present under field no. 44, 45 & 47. Applicable from FY 2023-24  onwards."
+  },
+  {
+   "sr": 49,
+   "name": "Filler 14",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 50,
+   "name": "Filler 15",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 51,
+   "name": "Filler 16",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 52,
+   "name": "Filler 17",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 53,
+   "name": "Filler 18",
+   "type": "NA",
+   "size": "NA",
+   "mo": "NA",
+   "remark": "No value should be specified"
+  },
+  {
+   "sr": 54,
+   "name": "Record Hash (Not applicable)",
+   "type": "NA",
+   "size": "0",
+   "mo": "O",
+   "remark": "No value should be specified"
+  }
+ ]
+}
